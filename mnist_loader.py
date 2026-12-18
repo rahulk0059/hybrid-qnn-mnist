@@ -112,11 +112,13 @@ def get_mnist_loaders(
         # clone targets mapping via a lightweight wrapper using dataset.targets
         return Subset(_RemappedMNIST(dataset, label_map), indices)
 
+    g = torch.Generator()
+    g.manual_seed(seed)
     train_loader = DataLoader(
         remap_subset(train_ds_full, train_indices),
         batch_size=batch_size,
         shuffle=True,
-        generator=torch.Generator().manual_seed(seed),
+        generator=g,
     )
     val_loader = DataLoader(
         remap_subset(train_ds_full, val_indices),

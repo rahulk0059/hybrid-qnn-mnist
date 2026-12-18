@@ -39,13 +39,15 @@ def build_torch_connector(
     initial_weights_scale: float = 0.1,
     seed: int = 0,
 ) -> TorchConnector:
-    import numpy as np
+    import torch
 
     qnn = build_estimator_qnn(
         n_qubits=n_qubits,
         feature_reps=feature_reps,
         ansatz_reps=ansatz_reps,
     )
-    rng = np.random.default_rng(seed)
-    initial_weights = initial_weights_scale * (2 * rng.random(qnn.num_weights) - 1)
+    g = torch.Generator()
+    g.manual_seed(seed)
+    rand_t = torch.rand(qnn.num_weights, generator=g, dtype=torch.float64)
+    initial_weights = (initial_weights_scale * (2 * rand_t - 1)).numpy()
     return TorchConnector(qnn, initial_weights=initial_weights)

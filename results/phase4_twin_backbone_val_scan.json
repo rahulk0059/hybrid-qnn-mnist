@@ -1,0 +1,101 @@
+{
+  "phase": "phase4_twin_backbone_validation_only_sweep",
+  "status": "completed",
+  "config": {
+    "model": "ClassicalTwinCNN only",
+    "digits": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "n_train_total_pool": 1000,
+    "n_train": 800,
+    "n_val": 200,
+    "n_test": 400,
+    "batch_size": 16,
+    "epochs": 12,
+    "lr": 0.002,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "quick": false,
+    "device": "cpu",
+    "test_set_used": false,
+    "determinism": "set_seeds before backbone and model construction; DataLoader uses dedicated generator",
+    "collapse_rule": "abs(final_val_accuracy - 0.25) <= 0.03 and abs(final_val_loss - ln(4)) <= 0.10"
+  },
+  "rows": [
+    {
+      "seed": 0,
+      "final_val_loss": 0.1947348676621914,
+      "final_val_accuracy": 0.955,
+      "wall_seconds": 2.105397199997242
+    },
+    {
+      "seed": 1,
+      "final_val_loss": 0.0990168896317482,
+      "final_val_accuracy": 0.98,
+      "wall_seconds": 2.3648957000004884
+    },
+    {
+      "seed": 2,
+      "final_val_loss": 0.2004202651977539,
+      "final_val_accuracy": 0.97,
+      "wall_seconds": 2.142636799999309
+    },
+    {
+      "seed": 3,
+      "final_val_loss": 0.20891208678483963,
+      "final_val_accuracy": 0.945,
+      "wall_seconds": 2.438980899998569
+    },
+    {
+      "seed": 4,
+      "final_val_loss": 0.19477655589580536,
+      "final_val_accuracy": 0.95,
+      "wall_seconds": 2.296073299999989
+    },
+    {
+      "seed": 5,
+      "final_val_loss": 0.1549764209985733,
+      "final_val_accuracy": 0.97,
+      "wall_seconds": 2.3199755999994522
+    },
+    {
+      "seed": 6,
+      "final_val_loss": 0.15616235882043839,
+      "final_val_accuracy": 0.97,
+      "wall_seconds": 2.1404027999997197
+    },
+    {
+      "seed": 7,
+      "final_val_loss": 0.23654570400714875,
+      "final_val_accuracy": 0.955,
+      "wall_seconds": 2.5140214999992168
+    },
+    {
+      "seed": 8,
+      "final_val_loss": 0.21048872143030167,
+      "final_val_accuracy": 0.97,
+      "wall_seconds": 2.452365200002532
+    },
+    {
+      "seed": 9,
+      "final_val_loss": 0.13363961935043334,
+      "final_val_accuracy": 0.98,
+      "wall_seconds": 2.7840493000003335
+    }
+  ],
+  "collapse_count": 0,
+  "collapse_seeds": []
+}

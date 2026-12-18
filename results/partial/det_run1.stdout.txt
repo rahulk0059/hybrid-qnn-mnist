@@ -1,0 +1,2 @@
+first-batch conv1 grad check: exists=True finite=True nonzero=True l2_norm=0.016275 max_abs=0.005637
+{"final_val_loss": 0.0876284146308899, "final_val_acc": 1.0, "final_test_loss": 0.0889930510520935, "final_test_acc": 1.0}

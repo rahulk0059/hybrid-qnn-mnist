@@ -27,6 +27,8 @@ def set_seeds(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     try:
         from qiskit_machine_learning.utils import algorithm_globals
 
@@ -186,6 +188,7 @@ def run_phase2(args: argparse.Namespace) -> dict:
     test_loader = loaders["test"]
     data_config = loaders["config"]
 
+    set_seeds(args.seed)
     model = HybridMNISTClassifier(n_qubits=2, qnn_seed=args.seed).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -332,7 +335,9 @@ def run_binary_weight_save_check(args: argparse.Namespace) -> dict:
         set_seeds(seed)
         loaders = get_mnist_loaders(digits=(0, 1), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
         train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
+        set_seeds(seed)
         backbone = CNNBackbone(n_features=2)
+        set_seeds(seed)
         model = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
         # train
         criterion = nn.CrossEntropyLoss()
@@ -364,8 +369,11 @@ def run_phase4(args: argparse.Namespace) -> dict:
     # --- quick run first ---
     print("=== Phase 4 quick run ===")
     quick_loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=64, n_val=16, n_test=32, batch_size=8, seed=0, quick=False)
+    set_seeds(0)
     qb = CNNBackbone(n_features=4)
+    set_seeds(0)
     qh = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(qb)).to(device)
+    set_seeds(0)
     qt = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(qb)).to(device)
     assert_backbones_equal(qh, qt)
     # one epoch quick hybrid
@@ -394,7 +402,9 @@ def run_phase4(args: argparse.Namespace) -> dict:
     print("pairwise_disjoint_check:", json.dumps(overlaps))
     print(f"index sizes: train={len(train_set)} val={len(val_set)} test={len(test_set)} overlap(train,val)=0")
 
+    set_seeds(0)
     backbone_probe = CNNBackbone(n_features=4)
+    set_seeds(0)
     probe_model = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(backbone_probe)).to(device)
     crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(probe_model.parameters(), lr=args.lr)
     t0 = time.perf_counter()
@@ -448,8 +458,11 @@ def run_phase4(args: argparse.Namespace) -> dict:
         assert loaders["test_source_train_split"] is False
         print(f"=== 4-class seed {seed} split check: train={len(loaders['train_indices'])} val={len(loaders['val_indices'])} test={len(loaders['test_indices'])} train/val overlap=0 test_from_train_split={loaders['test_source_train_split']} ===")
 
+        set_seeds(seed)
         backbone = CNNBackbone(n_features=4)
+        set_seeds(seed)
         hybrid = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+        set_seeds(seed)
         twin = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(backbone)).to(device)
         assert_backbones_equal(hybrid, twin)
         if seed == seeds[0]:
@@ -472,7 +485,9 @@ def run_phase4(args: argparse.Namespace) -> dict:
         for seed in [0,1,2]:
             set_seeds(seed)
             loaders = get_mnist_loaders(digits=(0,1), n_train=500, n_val=100, n_test=200, batch_size=16, seed=seed, quick=False)
+            set_seeds(seed)
             backbone = CNNBackbone(n_features=2)
+            set_seeds(seed)
             twin = ClassicalTwinCNN(n_features=2, backbone=copy.deepcopy(backbone)).to(device)
             crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(twin.parameters(), lr=args.lr)
             for epoch in range(1, 13):
@@ -498,11 +513,14 @@ def run_phase4(args: argparse.Namespace) -> dict:
     labels = ["0","1","2","3"]
     def load_and_cm(kind, seed=0):
         loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
+        set_seeds(seed)
         backbone = CNNBackbone(n_features=4)
         if kind == 'hybrid':
+            set_seeds(seed)
             model = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
             model.load_state_dict(torch.load(Path(f"results/weights/fourclass_hybrid_seed{seed}.pt"), map_location=device))
         else:
+            set_seeds(seed)
             model = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(backbone)).to(device)
             model.load_state_dict(torch.load(Path(f"results/weights/fourclass_twin_seed{seed}.pt"), map_location=device))
         return confusion_matrix(model, loaders['test'], device, 4)
@@ -774,9 +792,12 @@ def run_phase3(args: argparse.Namespace) -> dict:
         train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
         data_config = loaders["config"]
 
+        set_seeds(seed)
         backbone = CNNBackbone(n_features=2)
         # build both models from identical backbone weights
+        set_seeds(seed)
         hybrid = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+        set_seeds(seed)
         twin = ClassicalTwinCNN(n_features=2, backbone=copy.deepcopy(backbone)).to(device)
         # force-identical shared backbone check
         assert_backbones_equal(hybrid, twin)
@@ -800,6 +821,10 @@ def run_phase3(args: argparse.Namespace) -> dict:
         )
         runs["hybrid"].append(hybrid_run)
         runs["twin"].append(twin_run)
+        Path("results/weights").mkdir(parents=True, exist_ok=True)
+        save_weights(hybrid, Path(f"results/weights/binary_hybrid_seed{seed}.pt"))
+        save_weights(twin, Path(f"results/weights/binary_twin_seed{seed}.pt"))
+        print(f"saved_weights=results/weights/binary_hybrid_seed{seed}.pt, results/weights/binary_twin_seed{seed}.pt")
 
     summary = {}
     for name in ["hybrid", "twin"]:

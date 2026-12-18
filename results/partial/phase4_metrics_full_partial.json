@@ -70,6 +70,8 @@
     "hybrid4_seed1_weights_saved_but_metrics_not_captured": true,
     "twin4_seed1_weights_saved_but_metrics_not_captured": true
   },
+  "per_epoch_history_saved": false,
+  "per_epoch_history_note": "This file contains only the final seed-0 hybrid summary. The interrupted full run did not save a JSON or log with all 12 per-epoch train loss/accuracy, val loss/accuracy, or quantum-weight gradient norm values.",
   "artifacts_present": [
     "results/weights/binary_hybrid_seed0.pt",
     "results/weights/binary_hybrid_seed1.pt",
