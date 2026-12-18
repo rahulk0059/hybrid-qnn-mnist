@@ -1,0 +1,17 @@
+{
+  "previous_phase3_twin_test_acc": [
+    0.995,
+    1.0,
+    1.0
+  ],
+  "rerun_twin_test_acc": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "exact_match": [
+    false,
+    true,
+    true
+  ]
+}
