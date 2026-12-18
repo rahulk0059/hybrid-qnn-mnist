@@ -1,0 +1,41 @@
+{
+  "config": {
+    "digits": [
+      0,
+      1
+    ],
+    "n_train_total_pool": 500,
+    "n_train": 400,
+    "n_val": 100,
+    "n_test": 200,
+    "batch_size": 16,
+    "seed": 0,
+    "quick": false,
+    "data_dir": "data",
+    "label_map": {
+      "0": 0,
+      "1": 1
+    }
+  },
+  "batch_x_shape": [
+    16,
+    1,
+    28,
+    28
+  ],
+  "batch_y_shape": [
+    16
+  ],
+  "train_label_counts": {
+    "0": 200,
+    "1": 200
+  },
+  "val_label_counts": {
+    "0": 50,
+    "1": 50
+  },
+  "test_label_counts": {
+    "0": 100,
+    "1": 100
+  }
+}
