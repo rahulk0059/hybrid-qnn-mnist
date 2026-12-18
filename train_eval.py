@@ -278,6 +278,318 @@ def run_phase2(args: argparse.Namespace) -> dict:
     return results
 
 
+def confusion_matrix(model: nn.Module, loader: DataLoader, device: torch.device, n_classes: int) -> list[list[int]]:
+    model.eval()
+    cm = [[0 for _ in range(n_classes)] for _ in range(n_classes)]
+    with torch.no_grad():
+        for x, y in loader:
+            x = x.to(device)
+            y = y.to(device)
+            pred = model(x).argmax(dim=1)
+            for t, p_ in zip(y.tolist(), pred.tolist()):
+                cm[int(t)][int(p_)] += 1
+    return cm
+
+
+def save_confusion_matrix(cm: list[list[int]], labels: list[str], title: str, path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(4.5, 4))
+    arr = np.array(cm)
+    im = ax.imshow(arr, cmap="Blues")
+    ax.set_xticks(range(len(labels)))
+    ax.set_yticks(range(len(labels)))
+    ax.set_xticklabels(labels)
+    ax.set_yticklabels(labels)
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("True")
+    ax.set_title(title)
+    for i in range(arr.shape[0]):
+        for j in range(arr.shape[1]):
+            ax.text(j, i, str(arr[i, j]), ha="center", va="center", color="black")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def save_weights(model: nn.Module, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), path)
+
+
+def run_binary_weight_save_check(args: argparse.Namespace) -> dict:
+    # Re-run binary hybrid with same seeds saving weights, and report whether final test accuracy matches earlier run.
+    device = torch.device("cpu")
+    seeds = [0, 1, 2]
+    epochs = 12
+    n_train = 500
+    n_val = 100
+    n_test = 200
+    batch_size = 16
+    prev = json.loads(Path("results/phase3_metrics.json").read_text(encoding="utf-8"))
+    prev_acc = [r["final_test"]["accuracy"] for r in prev["runs"]["hybrid"]]
+    out = []
+    for seed in seeds:
+        set_seeds(seed)
+        loaders = get_mnist_loaders(digits=(0, 1), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
+        train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
+        backbone = CNNBackbone(n_features=2)
+        model = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+        # train
+        criterion = nn.CrossEntropyLoss()
+        optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+        for epoch in range(1, epochs + 1):
+            t0 = time.perf_counter()
+            train_stats = train_one_epoch(model, train_loader, criterion, optimizer, device, do_grad_check=(epoch == 1))
+            val_stats = evaluate(model, val_loader, criterion, device)
+            print(f"[binary-save seed={seed}] epoch={epoch:02d}/{epochs} train_loss={train_stats['loss']:.4f} val_loss={val_stats['loss']:.4f} val_acc={val_stats['accuracy']:.4f} time_s={time.perf_counter()-t0:.2f}")
+        test_stats = final_test_evaluation(model, test_loader, criterion, device)
+        save_weights(model, Path(f"results/weights/binary_hybrid_seed{seed}.pt"))
+        out.append({"seed": seed, "final_test_accuracy": test_stats["accuracy"], "final_test_loss": test_stats["loss"]})
+        print(f"[binary-save seed={seed}] final_test acc={test_stats['accuracy']:.4f} loss={test_stats['loss']:.4f} saved=results/weights/binary_hybrid_seed{seed}.pt")
+    match = [abs(out[i]['final_test_accuracy'] - prev_acc[i]) < 1e-12 for i in range(len(seeds))]
+    result = {
+        "previous_phase3_hybrid_test_acc": prev_acc,
+        "rerun_hybrid_test_acc": [r['final_test_accuracy'] for r in out],
+        "exact_match_to_previous": match,
+        "all_match": bool(all(match)),
+        "note": "Binary hybrid re-run with same seeds/config to save weights; compared to saved phase3 metrics."
+    }
+    print("binary_weight_save_check:")
+    print(json.dumps(result, indent=2))
+    return result
+
+
+def run_phase4(args: argparse.Namespace) -> dict:
+    device = torch.device("cpu")
+    # --- quick run first ---
+    print("=== Phase 4 quick run ===")
+    quick_loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=64, n_val=16, n_test=32, batch_size=8, seed=0, quick=False)
+    qb = CNNBackbone(n_features=4)
+    qh = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(qb)).to(device)
+    qt = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(qb)).to(device)
+    assert_backbones_equal(qh, qt)
+    # one epoch quick hybrid
+    crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(qh.parameters(), lr=args.lr)
+    t0 = time.perf_counter()
+    _ = train_one_epoch(qh, quick_loaders['train'], crit, opt, device, do_grad_check=True)
+    q_eval = evaluate(qh, quick_loaders['val'], crit, device)
+    qt_time = time.perf_counter()-t0
+    print(f"phase4 quick hybrid 1-epoch time_s={qt_time:.2f} val_acc={q_eval['accuracy']:.4f}")
+
+    # --- time ONE full 4-class hybrid epoch ---
+    print("=== Phase 4 full 4-class timing probe (1 epoch, hybrid) ===")
+    probe_loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=1000, n_val=200, n_test=400, batch_size=args.batch_size, seed=0, quick=False)
+    print("4-class data split check:")
+    print(json.dumps({
+        "config": probe_loaders["config"],
+        "source_splits": {"train_val_from_train_split": probe_loaders["train_source_train_split"], "test_from_train_split": probe_loaders["test_source_train_split"]},
+        "index_sizes": {"train": len(probe_loaders["train_indices"]), "val": len(probe_loaders["val_indices"]), "test": len(probe_loaders["test_indices"])},
+    }, indent=2))
+    # disjointness check
+    train_set = set(probe_loaders["train_indices"]); val_set=set(probe_loaders["val_indices"]); test_set=set(probe_loaders["test_indices"])
+    overlaps = {"train_val_same_source": len(train_set & val_set), "train_test_raw_index_overlap_different_sources": len(train_set & test_set), "val_test_raw_index_overlap_different_sources": len(val_set & test_set)}
+    assert probe_loaders["train_source_train_split"] is True
+    assert probe_loaders["test_source_train_split"] is False
+    assert overlaps["train_val_same_source"] == 0
+    print("pairwise_disjoint_check:", json.dumps(overlaps))
+    print(f"index sizes: train={len(train_set)} val={len(val_set)} test={len(test_set)} overlap(train,val)=0")
+
+    backbone_probe = CNNBackbone(n_features=4)
+    probe_model = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(backbone_probe)).to(device)
+    crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(probe_model.parameters(), lr=args.lr)
+    t0 = time.perf_counter()
+    probe_stats = train_one_epoch(probe_model, probe_loaders['train'], crit, opt, device, do_grad_check=True)
+    probe_epoch_sec = time.perf_counter() - t0
+    est_total_3seeds = probe_epoch_sec * 12 * 3 * 2  # 2 models (hybrid+twin) rough; twin negligible but keep simple
+    est_hybrid_only_3seeds = probe_epoch_sec * 12 * 3
+    print(f"probe_one_epoch_seconds={probe_epoch_sec:.2f}")
+    print(f"estimated_total_hybrid_only_12epochs_x3seeds_seconds={est_hybrid_only_3seeds:.1f} ({est_hybrid_only_3seeds/60:.2f} min)")
+    print(f"estimated_total_hybrid_only_12epochs_x2seeds_seconds={probe_epoch_sec*12*2:.1f} ({(probe_epoch_sec*12*2)/60:.2f} min)")
+    # decide seeds
+    seeds = [0,1,2]
+    if probe_epoch_sec * 12 > 15 * 60:
+        seeds = [0,1]
+        print(f"DECISION: single hybrid run would exceed ~15 min ({probe_epoch_sec*12/60:.2f} min). Using 2 seeds: {seeds}")
+    else:
+        print(f"DECISION: single hybrid run estimated {probe_epoch_sec*12/60:.2f} min <= 15 min. Using 3 seeds: {seeds}")
+
+    # --- full 4-class runs ---
+    epochs = 6 if args.quick else 12
+    n_train, n_val, n_test, batch_size = (64,16,32,8) if args.quick else (1000,200,400,args.batch_size)
+    if args.quick:
+        # quick mode: do a small phase4 run only
+        seeds = [0,1]
+        epochs = 2
+        n_train, n_val, n_test, batch_size = 64,16,32,8
+        print("Quick mode: using tiny 4-class run (2 seeds, 2 epochs). Skipping binary weight re-run.")
+        binary_save_check = {"note": "skipped in --quick mode"}
+        binary_twin_check = {"note": "skipped in --quick mode"}
+    else:
+        # --- ensure binary weights saved (Phase 3 check) ---
+        phase3_weight_files = [Path(f"results/weights/binary_hybrid_seed{s}.pt") for s in [0,1,2]]
+        if not all(p.exists() for p in phase3_weight_files):
+            print("Phase 3 binary weights not found; re-running binary hybrid (seeds 0,1,2) to save weights...")
+            binary_save_check = run_binary_weight_save_check(args)
+        else:
+            binary_save_check = {"note": "Phase 3 binary weights already existed", "files": [str(p) for p in phase3_weight_files]}
+            print("Phase 3 binary weights already present.")
+
+    runs = {"hybrid": [], "twin": []}
+    data_config = None
+    for seed in seeds:
+        set_seeds(seed)
+        loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
+        train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
+        data_config = loaders["config"]
+        # disjointness print per seed? user asked "with the pairwise-disjoint check printed again" - print once is enough but better be clear
+        train_set = set(loaders["train_indices"]); val_set=set(loaders["val_indices"])
+        assert len(train_set & val_set) == 0
+        assert loaders["train_source_train_split"] is True
+        assert loaders["test_source_train_split"] is False
+        print(f"=== 4-class seed {seed} split check: train={len(loaders['train_indices'])} val={len(loaders['val_indices'])} test={len(loaders['test_indices'])} train/val overlap=0 test_from_train_split={loaders['test_source_train_split']} ===")
+
+        backbone = CNNBackbone(n_features=4)
+        hybrid = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+        twin = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(backbone)).to(device)
+        assert_backbones_equal(hybrid, twin)
+        if seed == seeds[0]:
+            print("param_counts_4class:")
+            print(json.dumps({"hybrid": param_summary(hybrid), "twin": param_summary(twin)}, indent=2))
+
+        h_run = run_single_model(hybrid, "hybrid4", train_loader, val_loader, test_loader, seed=seed, epochs=epochs, lr=args.lr, device=device)
+        t_run = run_single_model(twin, "twin4", train_loader, val_loader, test_loader, seed=seed, epochs=epochs, lr=args.lr, device=device)
+        runs["hybrid"].append(h_run)
+        runs["twin"].append(t_run)
+        save_weights(hybrid, Path(f"results/weights/fourclass_hybrid_seed{seed}.pt"))
+        save_weights(twin, Path(f"results/weights/fourclass_twin_seed{seed}.pt"))
+        # also save binary twin weights if missing? user asked "Save every hybrid and twin state_dict..." for binary and 4-class
+        print(f"saved weights for seed {seed}")
+
+    # save binary twin weights too (retrain with same seeds/config). Skip in quick mode.
+    if not args.quick:
+        print("=== Saving binary twin weights (same seeds/config as Phase 3) ===")
+        binary_twin_runs = []
+        for seed in [0,1,2]:
+            set_seeds(seed)
+            loaders = get_mnist_loaders(digits=(0,1), n_train=500, n_val=100, n_test=200, batch_size=16, seed=seed, quick=False)
+            backbone = CNNBackbone(n_features=2)
+            twin = ClassicalTwinCNN(n_features=2, backbone=copy.deepcopy(backbone)).to(device)
+            crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(twin.parameters(), lr=args.lr)
+            for epoch in range(1, 13):
+                train_one_epoch(twin, loaders['train'], crit, opt, device, do_grad_check=(epoch==1))
+                evaluate(twin, loaders['val'], crit, device)
+            test_stats = final_test_evaluation(twin, loaders['test'], crit, device)
+            save_weights(twin, Path(f"results/weights/binary_twin_seed{seed}.pt"))
+            binary_twin_runs.append({"seed": seed, "final_test_accuracy": test_stats["accuracy"], "final_test_loss": test_stats["loss"]})
+            print(f"[binary-twin-save seed={seed}] final_test acc={test_stats['accuracy']:.4f} loss={test_stats['loss']:.4f}")
+        prev = json.loads(Path("results/phase3_metrics.json").read_text(encoding="utf-8"))
+        prev_twin_acc = [r["final_test"]["accuracy"] for r in prev["runs"]["twin"]]
+        binary_twin_check = {
+            "previous_phase3_twin_test_acc": prev_twin_acc,
+            "rerun_twin_test_acc": [r['final_test_accuracy'] for r in binary_twin_runs],
+            "exact_match_to_previous": [abs(binary_twin_runs[i]['final_test_accuracy']-prev_twin_acc[i])<1e-12 for i in range(3)],
+        }
+        print("binary_twin_weight_save_check:")
+        print(json.dumps(binary_twin_check, indent=2))
+
+    # confusion matrices (seed 0)
+    # use the seed 0 models? we need to reload or keep them. easiest: rebuild confusion from saved runs by re-evaluating? we didn't keep model objects.
+    # But we saved weights for seed 0. reload.
+    labels = ["0","1","2","3"]
+    def load_and_cm(kind, seed=0):
+        loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
+        backbone = CNNBackbone(n_features=4)
+        if kind == 'hybrid':
+            model = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+            model.load_state_dict(torch.load(Path(f"results/weights/fourclass_hybrid_seed{seed}.pt"), map_location=device))
+        else:
+            model = ClassicalTwinCNN(n_features=4, backbone=copy.deepcopy(backbone)).to(device)
+            model.load_state_dict(torch.load(Path(f"results/weights/fourclass_twin_seed{seed}.pt"), map_location=device))
+        return confusion_matrix(model, loaders['test'], device, 4)
+
+    cm_hybrid = load_and_cm('hybrid', seed=seeds[0])
+    cm_twin = load_and_cm('twin', seed=seeds[0])
+    save_confusion_matrix(cm_hybrid, labels, f"4-class Hybrid CM (seed {seeds[0]})", Path("results/phase4_confusion_hybrid_seed0.png"))
+    save_confusion_matrix(cm_twin, labels, f"4-class Twin CM (seed {seeds[0]})", Path("results/phase4_confusion_twin_seed0.png"))
+
+    # summary
+    def mean_std(values):
+        arr = np.array(values, dtype=float)
+        return {'mean': float(arr.mean()), 'std_sample_ddof1': float(arr.std(ddof=1)) if len(arr)>1 else 0.0, 'n': int(len(arr)), 'label': f'n={len(arr)} seeds, sample std', 'values':[float(v) for v in values]}
+    summary = {}
+    for name in ["hybrid","twin"]:
+        summary[name] = {
+            'final_test_accuracy': mean_std([r['final_test']['accuracy'] for r in runs[name]]),
+            'final_train_loss': mean_std([r['history']['train_loss'][-1] for r in runs[name]]),
+            'final_val_loss': mean_std([r['history']['val_loss'][-1] for r in runs[name]]),
+            'wall_seconds': mean_std([r['wall_seconds'] for r in runs[name]]),
+        }
+    per_seed_table = []
+    for i, seed in enumerate(seeds):
+        per_seed_table.append({
+            'seed': seed,
+            'hybrid_test_acc': runs['hybrid'][i]['final_test']['accuracy'],
+            'twin_test_acc': runs['twin'][i]['final_test']['accuracy'],
+            'hybrid_final_train_loss': runs['hybrid'][i]['history']['train_loss'][-1],
+            'twin_final_train_loss': runs['twin'][i]['history']['train_loss'][-1],
+            'hybrid_wall_s': runs['hybrid'][i]['wall_seconds'],
+            'twin_wall_s': runs['twin'][i]['wall_seconds'],
+        })
+    # gradient norm summary
+    grad_summary = {}
+    for name in ["hybrid","twin"]:
+        all_vals = [v for r in runs[name] for v in r['history']['grad_norm_avg_per_epoch']]
+        epoch1 = [r['history']['grad_norm_avg_per_epoch'][0] for r in runs[name]]
+        epoch_last = [r['history']['grad_norm_avg_per_epoch'][-1] for r in runs[name]]
+        grad_summary[name] = {
+            'grad_name': runs[name][0]['history']['grad_norm_name'],
+            'epoch_1_mean': float(np.mean(epoch1)),
+            'epoch_last_mean': float(np.mean(epoch_last)),
+            'min_over_all_epochs_and_seeds': float(np.min(all_vals)),
+            'max_over_all_epochs_and_seeds': float(np.max(all_vals)),
+        }
+
+    results = {
+        'phase': 'phase4_four_class_extension',
+        'config': {
+            'seeds': seeds, 'epochs': epochs, 'n_train_pool': n_train, 'n_train': data_config['n_train'] if data_config else None,
+            'n_val': data_config['n_val'] if data_config else None, 'n_test': data_config['n_test'] if data_config else None,
+            'batch_size': batch_size, 'lr': args.lr, 'quick': args.quick, 'device': str(device),
+            'digits': [0,1,2,3],
+            'note': 'Per seed hybrid/twin share same split and identical initial CNN backbone; binary weights re-saved/checked as requested.'
+        },
+        'probe_one_epoch_seconds': probe_epoch_sec,
+        'estimated_hybrid_only_12ep_3seeds_minutes': est_hybrid_only_3seeds/60,
+        'binary_weight_save_check': binary_save_check,
+        'binary_twin_weight_save_check': binary_twin_check,
+        'runs': runs,
+        'per_seed_table': per_seed_table,
+        'summary_mean_std_ddof1': summary,
+        'gradient_norm_summary': grad_summary,
+        'confusion_matrices_seed0': {'hybrid': cm_hybrid, 'twin': cm_twin},
+    }
+    out = Path('results/phase4_metrics.json')
+    save_json(results, out)
+    # also make a simple comparison plot
+    fig, ax = plt.subplots(figsize=(6,4))
+    for name in ['hybrid','twin']:
+        for r in runs[name]:
+            ax.plot(range(1, epochs+1), r['history']['val_accuracy'], label=f"{name} s{r['seed']}")
+    ax.set_xlabel('Epoch'); ax.set_ylabel('Val accuracy'); ax.set_ylim(0,1.05); ax.set_title('Phase 4: 4-class val accuracy')
+    ax.legend(fontsize=8); fig.tight_layout(); fig.savefig('results/phase4_val_accuracy.png', dpi=150); plt.close(fig)
+    print('per_seed_table:')
+    print(json.dumps(per_seed_table, indent=2))
+    print('summary_mean_std_ddof1:')
+    print(json.dumps(summary, indent=2))
+    print('gradient_norm_summary:')
+    print(json.dumps(grad_summary, indent=2))
+    print('confusion_matrices_seed0:')
+    print(json.dumps({'hybrid': cm_hybrid, 'twin': cm_twin}, indent=2))
+    print(f'saved_metrics={out}')
+    print('saved_plots=results/phase4_confusion_hybrid_seed0.png, results/phase4_confusion_twin_seed0.png, results/phase4_val_accuracy.png')
+    return results
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Train/evaluate hybrid quantum-classical MNIST model")
     p.add_argument("--n-train", type=int, default=500)
@@ -286,7 +598,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--quick", action="store_true")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lr", type=float, default=0.002)
-    p.add_argument("--phase", choices=["phase2", "phase3"], default="phase2")
+    p.add_argument("--phase", choices=["phase2", "phase3", "phase4"], default="phase2")
     return p
 
 
@@ -296,6 +608,8 @@ def main() -> None:
         run_phase2(args)
     elif args.phase == "phase3":
         run_phase3(args)
+    elif args.phase == "phase4":
+        run_phase4(args)
     else:
         raise ValueError(f"Unsupported phase: {args.phase}")
 

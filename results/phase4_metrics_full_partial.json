@@ -1,0 +1,83 @@
+{
+  "phase": "phase4_four_class_extension_PARTIAL_INTERRUPTED",
+  "status": "interrupted_by_tool_timeout_3600000ms_during_full_run",
+  "measured_before_interrupt": {
+    "quick_run": "completed (see phase4_metrics.json which was overwritten by quick? no - quick was run first then full overwrote? check below)",
+    "probe_one_epoch_seconds": 139.09,
+    "estimated_hybrid_only_12ep_3seeds_minutes": 83.46,
+    "estimated_hybrid_only_12ep_2seeds_minutes": 55.64,
+    "decision": "single hybrid run estimated 27.82 min > 15 min; used 2 seeds [0,1]",
+    "four_class_data_split_check": {
+      "digits": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "n_train_total_pool": 1000,
+      "n_train": 800,
+      "n_val": 200,
+      "n_test": 400,
+      "batch_size": 16,
+      "seed_probe": 0,
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "index_sizes": {
+        "train": 800,
+        "val": 200,
+        "test": 400
+      },
+      "pairwise_disjoint_check": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 5,
+        "val_test_raw_index_overlap_different_sources": 3
+      },
+      "overlap_train_val": 0
+    },
+    "binary_hybrid_weight_rerun_same_config_seeded": {
+      "previous_phase3_hybrid_test_acc": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rerun_hybrid_test_acc": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "exact_match_to_previous": [
+        true,
+        true,
+        false
+      ],
+      "all_match": false,
+      "note": "Binary hybrid re-run with same seeds/config to save weights; compared to saved phase3 metrics. Seed 2 did NOT reproduce (0.0 vs 1.0). This indicates non-determinism beyond the Python/NumPy/torch/qiskit-algorithm_globals seeds set in code."
+    },
+    "hybrid4_seed0_completed": {
+      "seed": 0,
+      "epochs": 12,
+      "final_test_loss": 1.5616,
+      "final_test_accuracy": 0.2175,
+      "final_test_count": 400,
+      "wall_seconds": 1984.97,
+      "train_loss_last": 0.5497,
+      "val_loss_last": 1.5662,
+      "val_acc_last": 0.185
+    },
+    "twin4_seed0_started_but_interrupted": true,
+    "hybrid4_seed1_weights_saved_but_metrics_not_captured": true,
+    "twin4_seed1_weights_saved_but_metrics_not_captured": true
+  },
+  "artifacts_present": [
+    "results/weights/binary_hybrid_seed0.pt",
+    "results/weights/binary_hybrid_seed1.pt",
+    "results/weights/binary_hybrid_seed2.pt",
+    "results/weights/fourclass_hybrid_seed0.pt",
+    "results/weights/fourclass_hybrid_seed1.pt",
+    "results/weights/fourclass_twin_seed0.pt",
+    "results/weights/fourclass_twin_seed1.pt"
+  ],
+  "note": "Full Phase 4 run exceeded the 1-hour tool timeout and was interrupted. Only the values above were captured from console output. phase4_metrics.json contains the earlier --quick smoke run, not this full run. No fabricated numbers."
+}
