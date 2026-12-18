@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import random
@@ -13,7 +14,12 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from hybrid_net import HybridMNISTClassifier
+from hybrid_net import (
+    CNNBackbone,
+    ClassicalTwinCNN,
+    HybridMNISTClassifier,
+    assert_backbones_equal,
+)
 from mnist_loader import get_mnist_loaders
 
 
@@ -55,6 +61,14 @@ def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device:
     }
 
 
+def _get_grad_target(model: nn.Module) -> tuple[str, torch.Tensor]:
+    if hasattr(model, "qnn"):
+        return "qnn.weight", model.qnn.weight
+    if hasattr(model, "twin_hidden"):
+        return "twin_hidden.weight", model.twin_hidden.weight
+    raise ValueError("Model has no known grad target")
+
+
 def train_one_epoch(
     model: nn.Module,
     loader: DataLoader,
@@ -68,6 +82,8 @@ def train_one_epoch(
     total_correct = 0
     total = 0
     grad_check = None
+    grad_norms: list[float] = []
+    grad_name, grad_param = _get_grad_target(model)
 
     for batch_idx, (x, y) in enumerate(loader):
         x = x.to(device)
@@ -98,6 +114,11 @@ def train_one_epoch(
                 f"max_abs={grad_check['max_abs']:.6f}"
             )
 
+        g = grad_param.grad
+        if g is None:
+            raise RuntimeError(f"{grad_name} grad is None during training")
+        grad_norms.append(float(g.detach().norm().item()))
+
         optimizer.step()
         total_loss += float(loss.item()) * x.size(0)
         total_correct += int((logits.argmax(dim=1) == y).sum().item())
@@ -108,6 +129,9 @@ def train_one_epoch(
         "accuracy": total_correct / max(total, 1),
         "count": total,
         "grad_check": grad_check,
+        "grad_norm_name": grad_name,
+        "grad_norm_avg": float(sum(grad_norms) / max(len(grad_norms), 1)),
+        "grad_norms_per_batch": grad_norms,
     }
 
 
@@ -262,7 +286,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--quick", action="store_true")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lr", type=float, default=0.002)
-    p.add_argument("--phase", choices=["phase2"], default="phase2")
+    p.add_argument("--phase", choices=["phase2", "phase3"], default="phase2")
     return p
 
 
@@ -270,9 +294,256 @@ def main() -> None:
     args = build_arg_parser().parse_args()
     if args.phase == "phase2":
         run_phase2(args)
+    elif args.phase == "phase3":
+        run_phase3(args)
     else:
         raise ValueError(f"Unsupported phase: {args.phase}")
 
+
+def param_summary(model: nn.Module) -> dict:
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    quantum = 0
+    if hasattr(model, "qnn") and hasattr(model.qnn, "weight"):
+        quantum = int(model.qnn.weight.numel())
+    return {
+        "total_params": int(total),
+        "trainable_params": int(trainable),
+        "quantum_params": int(quantum),
+        "classical_params": int(trainable - quantum),
+    }
+
+
+def run_single_model(
+    model: nn.Module,
+    model_name: str,
+    train_loader: DataLoader,
+    val_loader: DataLoader,
+    test_loader: DataLoader,
+    *,
+    seed: int,
+    epochs: int,
+    lr: float,
+    device: torch.device,
+) -> dict:
+    set_seeds(seed)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    grad_name, _ = _get_grad_target(model)
+    history = {
+        "train_loss": [],
+        "train_accuracy": [],
+        "val_loss": [],
+        "val_accuracy": [],
+        "epoch_seconds": [],
+        "grad_norm_avg_per_epoch": [],
+        "grad_norm_name": grad_name,
+        "grad_check_first_batch": None,
+    }
+    t0_total = time.perf_counter()
+    for epoch in range(1, epochs + 1):
+        t0 = time.perf_counter()
+        train_stats = train_one_epoch(
+            model, train_loader, criterion, optimizer, device, do_grad_check=(epoch == 1)
+        )
+        val_stats = evaluate(model, val_loader, criterion, device)
+        epoch_sec = time.perf_counter() - t0
+        if epoch == 1:
+            history["grad_check_first_batch"] = train_stats["grad_check"]
+        history["train_loss"].append(train_stats["loss"])
+        history["train_accuracy"].append(train_stats["accuracy"])
+        history["val_loss"].append(val_stats["loss"])
+        history["val_accuracy"].append(val_stats["accuracy"])
+        history["epoch_seconds"].append(epoch_sec)
+        history["grad_norm_avg_per_epoch"].append(train_stats["grad_norm_avg"])
+        print(
+            f"[{model_name} seed={seed}] epoch={epoch:02d}/{epochs} "
+            f"train_loss={train_stats['loss']:.4f} val_loss={val_stats['loss']:.4f} "
+            f"val_acc={val_stats['accuracy']:.4f} grad_norm_avg({grad_name})={train_stats['grad_norm_avg']:.6f} "
+            f"time_s={epoch_sec:.2f}"
+        )
+    test_stats = final_test_evaluation(model, test_loader, criterion, device)
+    wall_seconds = time.perf_counter() - t0_total
+    print(
+        f"[{model_name} seed={seed}] final_test (once): loss={test_stats['loss']:.4f} "
+        f"acc={test_stats['accuracy']:.4f} count={test_stats['count']} wall_s={wall_seconds:.2f}"
+    )
+    return {
+        "model": model_name,
+        "seed": seed,
+        "param_summary": param_summary(model),
+        "history": history,
+        "final_test": test_stats,
+        "wall_seconds": wall_seconds,
+    }
+
+
+def _mean_std(values: list[float]) -> dict:
+    arr = np.array(values, dtype=float)
+    return {
+        "mean": float(arr.mean()),
+        "std": float(arr.std(ddof=0)),
+        "values": [float(v) for v in values],
+    }
+
+
+def plot_phase3(results: dict, out_prefix: Path) -> None:
+    seeds = results["config"]["seeds"]
+    epochs = list(range(1, results["config"]["epochs"] + 1))
+
+    # Val loss mean+/-std
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for name in ["hybrid", "twin"]:
+        runs = results["runs"][name]
+        mat = np.array([r["history"]["val_loss"] for r in runs], dtype=float)
+        mean = mat.mean(axis=0)
+        std = mat.std(axis=0)
+        ax.plot(epochs, mean, label=f"{name} mean")
+        ax.fill_between(epochs, mean - std, mean + std, alpha=0.2)
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Val loss")
+    ax.set_title("Phase 3: Val loss (mean ± std across seeds)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_prefix.with_name(out_prefix.name + "_val_loss_mean_std.png"), dpi=150)
+    plt.close(fig)
+
+    # Grad norm curves
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for name in ["hybrid", "twin"]:
+        for run in results["runs"][name]:
+            y = run["history"]["grad_norm_avg_per_epoch"]
+            label = f"{name} seed={run['seed']}"
+            ax.plot(epochs, y, label=label)
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Avg grad L2 norm")
+    ax.set_title("Phase 3: grad-norm curves (qnn.weight vs twin_hidden.weight)")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_prefix.with_name(out_prefix.name + "_grad_norms.png"), dpi=150)
+    plt.close(fig)
+
+
+def run_phase3(args: argparse.Namespace) -> dict:
+    seeds = [0, 1, 2]
+    device = torch.device("cpu")
+    epochs = 6 if args.quick else 12
+    n_train = 64 if args.quick else args.n_train
+    n_val = 16 if args.quick else 100
+    n_test = 32 if args.quick else 200
+    batch_size = 8 if args.quick else args.batch_size
+
+    print("Phase 3 config:")
+    print(json.dumps({
+        "seeds": seeds,
+        "epochs": epochs,
+        "n_train": n_train,
+        "n_val": n_val,
+        "n_test": n_test,
+        "batch_size": batch_size,
+        "lr": args.lr,
+        "quick": args.quick,
+    }, indent=2))
+
+    runs = {"hybrid": [], "twin": []}
+    for seed in seeds:
+        set_seeds(seed)
+        loaders = get_mnist_loaders(
+            digits=(0, 1),
+            n_train=n_train,
+            n_val=n_val,
+            n_test=n_test,
+            batch_size=batch_size,
+            seed=seed,
+            quick=False,  # we control sizes explicitly
+        )
+        train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
+        data_config = loaders["config"]
+
+        backbone = CNNBackbone(n_features=2)
+        # build both models from identical backbone weights
+        hybrid = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
+        twin = ClassicalTwinCNN(n_features=2, backbone=copy.deepcopy(backbone)).to(device)
+        # force-identical shared backbone check
+        assert_backbones_equal(hybrid, twin)
+
+        if seed == seeds[0]:
+            h_params = param_summary(hybrid)
+            t_params = param_summary(twin)
+            print("param_counts:")
+            print(json.dumps({"hybrid": h_params, "twin": t_params}, indent=2))
+            print(f"quantum_weights_listed_separately: hybrid.qnn.weight numel={h_params['quantum_params']}")
+
+        print(f"=== seed {seed} data config: n_train={data_config['n_train']} n_val={data_config['n_val']} n_test={data_config['n_test']} ===")
+        hybrid_run = run_single_model(
+            hybrid, "hybrid", train_loader, val_loader, test_loader,
+            seed=seed, epochs=epochs, lr=args.lr, device=device,
+        )
+        # re-use same split/seed for twin
+        twin_run = run_single_model(
+            twin, "twin", train_loader, val_loader, test_loader,
+            seed=seed, epochs=epochs, lr=args.lr, device=device,
+        )
+        runs["hybrid"].append(hybrid_run)
+        runs["twin"].append(twin_run)
+
+    summary = {}
+    for name in ["hybrid", "twin"]:
+        summary[name] = {
+            "final_test_accuracy": _mean_std([r["final_test"]["accuracy"] for r in runs[name]]),
+            "final_train_loss": _mean_std([r["history"]["train_loss"][-1] for r in runs[name]]),
+            "final_val_loss": _mean_std([r["history"]["val_loss"][-1] for r in runs[name]]),
+            "wall_seconds": _mean_std([r["wall_seconds"] for r in runs[name]]),
+        }
+
+    per_seed_table = []
+    for i, seed in enumerate(seeds):
+        per_seed_table.append({
+            "seed": seed,
+            "hybrid_test_acc": runs["hybrid"][i]["final_test"]["accuracy"],
+            "twin_test_acc": runs["twin"][i]["final_test"]["accuracy"],
+            "hybrid_final_train_loss": runs["hybrid"][i]["history"]["train_loss"][-1],
+            "twin_final_train_loss": runs["twin"][i]["history"]["train_loss"][-1],
+            "hybrid_final_val_loss": runs["hybrid"][i]["history"]["val_loss"][-1],
+            "twin_final_val_loss": runs["twin"][i]["history"]["val_loss"][-1],
+            "hybrid_wall_s": runs["hybrid"][i]["wall_seconds"],
+            "twin_wall_s": runs["twin"][i]["wall_seconds"],
+        })
+
+    results = {
+        "phase": "phase3_classical_twin_gradient_audit",
+        "config": {
+            "seeds": seeds,
+            "epochs": epochs,
+            "n_train": n_train,
+            "n_val": n_val,
+            "n_test": n_test,
+            "batch_size": batch_size,
+            "lr": args.lr,
+            "quick": args.quick,
+            "device": str(device),
+            "note": "hybrid and twin share identical initial backbone per seed; same data split per seed",
+        },
+        "runs": runs,
+        "summary_mean_std": summary,
+        "per_seed_table": per_seed_table,
+    }
+
+    out_dir = Path("results")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    suffix = "_quick" if args.quick else ""
+    metrics_path = out_dir / f"phase3_metrics{suffix}.json"
+    plot_prefix = out_dir / f"phase3{suffix}"
+    save_json(results, metrics_path)
+    plot_phase3(results, plot_prefix)
+
+    print("per_seed_table:")
+    print(json.dumps(per_seed_table, indent=2))
+    print("summary_mean_std:")
+    print(json.dumps(summary, indent=2))
+    print(f"saved_metrics={metrics_path}")
+    print(f"saved_plots={plot_prefix}_val_loss_mean_std.png , {plot_prefix}_grad_norms.png")
+    return results
 
 if __name__ == "__main__":
     main()
