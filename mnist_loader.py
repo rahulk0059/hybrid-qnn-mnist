@@ -147,6 +147,11 @@ def get_mnist_loaders(
         "test": test_loader,
         "config": config,
         "label_map": label_map,
+        "train_indices": train_indices,
+        "val_indices": val_indices,
+        "test_indices": test_indices,
+        "train_source_train_split": bool(train_ds_full.train),
+        "test_source_train_split": bool(test_ds_full.train),
     }
 
 
@@ -202,6 +207,17 @@ def main() -> None:
     test_counts = _count_labels(loaders["test"], num_classes)
 
     xb, yb = next(iter(loaders["train"]))
+    train_set = set(loaders["train_indices"])
+    val_set = set(loaders["val_indices"])
+    test_set = set(loaders["test_indices"])
+    overlaps = {
+        "train_val_same_source": len(train_set & val_set),
+        "train_test_raw_index_overlap_different_sources": len(train_set & test_set),
+        "val_test_raw_index_overlap_different_sources": len(val_set & test_set),
+    }
+    assert loaders["train_source_train_split"] is True, "train/val must come from MNIST train=True"
+    assert loaders["test_source_train_split"] is False, "test must come from MNIST train=False"
+    assert overlaps["train_val_same_source"] == 0, f"train/val overlap found: {overlaps}"
     summary = {
         "config": cfg,
         "batch_x_shape": list(xb.shape),
@@ -209,6 +225,16 @@ def main() -> None:
         "train_label_counts": train_counts,
         "val_label_counts": val_counts,
         "test_label_counts": test_counts,
+        "source_splits": {
+            "train_val_from_train_split": loaders["train_source_train_split"],
+            "test_from_train_split": loaders["test_source_train_split"],
+        },
+        "index_sizes": {
+            "train": len(train_set),
+            "val": len(val_set),
+            "test": len(test_set),
+        },
+        "pairwise_overlap_counts": overlaps,
     }
 
     out_path = Path("results") / "phase1_data_check.json"

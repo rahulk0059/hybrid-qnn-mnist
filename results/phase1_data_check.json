@@ -37,5 +37,19 @@
   "test_label_counts": {
     "0": 100,
     "1": 100
+  },
+  "source_splits": {
+    "train_val_from_train_split": true,
+    "test_from_train_split": false
+  },
+  "index_sizes": {
+    "train": 400,
+    "val": 100,
+    "test": 200
+  },
+  "pairwise_overlap_counts": {
+    "train_val_same_source": 0,
+    "train_test_raw_index_overlap_different_sources": 0,
+    "val_test_raw_index_overlap_different_sources": 1
   }
 }
