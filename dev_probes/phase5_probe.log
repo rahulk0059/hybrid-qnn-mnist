@@ -61,12 +61,12 @@ Traceback (most recent call last):
   File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit\primitives\primitive_job.py", line 72, in result
     self._result = self._future.result()
                    ^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
     return self.__get_result()
            ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
     raise self._exception
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
     result = self.fn(*self.args, **self.kwargs)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\primitives\estimator_v2.py", line 110, in _run
@@ -81,12 +81,12 @@ Traceback (most recent call last):
   File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\jobs\aerjob.py", line 102, in result
     return self._future.result(timeout=timeout)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
     return self.__get_result()
            ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
     raise self._exception
-  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+  File "<USER>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
     result = self.fn(*self.args, **self.kwargs)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\backends\aerbackend.py", line 456, in _execute_circuits_job
