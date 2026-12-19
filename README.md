@@ -23,16 +23,16 @@ py -3.12 -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
-Pinned deps (`requirements.txt`): `qiskit-machine-learning==0.9.0`, `qiskit==2.1.2`, `qiskit-aer==0.17.1`, `torch==2.5.1`, `torchvision==0.20.1`, `numpy==2.2.4`, `matplotlib==3.10.1`.
+Pinned deps: see [`requirements.txt`](requirements.txt).
 
 ## Reproduce commands
 Smoke/sanity (no final artifacts written to `results/`):
 ```powershell
 .\.venv\Scripts\python.exe main.py --quick
 ```
-Quick validation run (writes under `results/nodropout_quick/` / quick result files):
+Quick validation run example (writes under `results/quick/nodropout_quick/` when out-dir is set):
 ```powershell
-.\.venv\Scripts\python.exe run_nodropout_val.py --quick --threads 4
+.\.venv\Scripts\python.exe run_nodropout_val.py --task binary --model hybrid --seed 0 --quick --threads 4 --out-dir results/quick/nodropout_quick
 ```
 Full no-dropout validation runs (writes `results/nodropout/*`):
 ```powershell
