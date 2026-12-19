@@ -1,0 +1,1670 @@
+{
+  "status": "completed",
+  "quick": false,
+  "note": "Phase 5 noisy inference on frozen epoch-12 no-dropout hybrid weights. Same test set as final_test.json. This file must never be used to choose or change anything.",
+  "pipeline": "split: PyTorch backbone (eval,no_grad) -> pi*tanh angles -> direct qiskit estimator on explicit-bound transpiled circuit -> PyTorch readout linear -> logits. EstimatorQNN NOT used for transpiled inference.",
+  "transpile_settings": {
+    "basis_gates": [
+      "rz",
+      "sx",
+      "x",
+      "cx"
+    ],
+    "optimization_level": 1,
+    "seed_transpiler": 0
+  },
+  "noise_model": {
+    "type": "depolarizing+readout",
+    "two_qubit_depolarizing_p": 0.015,
+    "readout_error_p": 0.03,
+    "target_gate": "cx",
+    "basis_gates": [
+      "rz",
+      "sx",
+      "x",
+      "cx"
+    ],
+    "readout_error_matrix": [
+      [
+        0.97,
+        0.03
+      ],
+      [
+        0.03,
+        0.97
+      ]
+    ]
+  },
+  "shot_seed_setting": "AerSimulator(seed_simulator=shot_seed) and BackendEstimatorV2 options.seed_simulator=shot_seed; default_shots=1024",
+  "shots": 1024,
+  "shot_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "tasks": [
+    "binary",
+    "fourclass"
+  ],
+  "runs": [
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed0_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 1.0,
+        "loss": 0.057322218938205785,
+        "n": 200,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.05758697024546209,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.007782017930171316,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.05703712823257192,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.007530424000677847,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.05735539380473169,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.008782220920867752,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.0573672985508984,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0077755267904386525,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.057236961539328696,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.007528617656111108,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.07875903067241753,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.09001963718045529,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.07796226412903942,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.08752329928983028,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.07834103140048407,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.08917246921170531,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.07841903081065765,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.08931162936795531,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.07839030428172088,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.08907847507108028,
+          "confusion_matrix": [
+            [
+              100,
+              0
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        }
+      ],
+      "seconds": 19.545074100009515
+    },
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed1_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 1.0,
+        "loss": 0.11917467970471876,
+        "n": 200,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11918768891040298,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.009205828748794258
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11860777832511804,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.00954473262200791
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.1193332684541968,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.008889787775666715
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.1189132812100844,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.008828958361190542
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11888137282631314,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.008339215261071824
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.14944887377167246,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.06754487514894299
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.1488236703897748,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.06604178613074538
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.15001255610756664,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.06803221247922585
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.1493227700621394,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0670270845856
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.14931209821572322,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.06699421855532511
+        }
+      ],
+      "seconds": 19.42018349999853
+    },
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed2_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 1.0,
+        "loss": 0.09121497272465705,
+        "n": 200,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.0912481734198496,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0057643451292228275
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.09080798135710688,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0051823239185996815
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.09115284242721186,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.005291200245181545
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.09112319940762312,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.005388496158019649
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.09088320506862545,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.005071069202075126
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11738541889192376,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.10270443773577828
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11693128326934855,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.1019767842248389
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11734663924012961,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.10329776996340372
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11733830628051542,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.10295468187640328
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 1.0,
+          "loss": 0.11703795734400475,
+          "n": 200,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.10189389086077828
+        }
+      ],
+      "seconds": 19.42308090000006
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed0_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 0.9325,
+        "loss": 0.3700776337710383,
+        "n": 400,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.9325,
+          "loss": 0.37110270030373677,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.011123398775509035,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.935,
+          "loss": 0.3703219181936735,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.010984152175531184,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              5,
+              0,
+              95,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.9325,
+          "loss": 0.3705531642485182,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.010811540246219975,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.9325,
+          "loss": 0.36871709472648334,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.010707879222964465,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9325,
+          "loss": 0.36878530245037644,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.01068567029975171,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.935,
+          "loss": 0.4858787192879208,
+          "n": 400,
+          "pred_differs_from_exact_count": 4,
+          "expectation_mean_abs_diff_vs_exact": 0.09258173997968498,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              4,
+              0,
+              96,
+              0
+            ],
+            [
+              2,
+              1,
+              15,
+              82
+            ]
+          ]
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.935,
+          "loss": 0.484329137562929,
+          "n": 400,
+          "pred_differs_from_exact_count": 4,
+          "expectation_mean_abs_diff_vs_exact": 0.09069166090706603,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              4,
+              0,
+              96,
+              0
+            ],
+            [
+              2,
+              0,
+              16,
+              82
+            ]
+          ]
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.93,
+          "loss": 0.48624615231202745,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.09194607485417486,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              1,
+              15,
+              82
+            ]
+          ]
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.935,
+          "loss": 0.48404099238681586,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.09166749264923514,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              5,
+              0,
+              95,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9325,
+          "loss": 0.4839183209914967,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.09104056321721554,
+          "confusion_matrix": [
+            [
+              99,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              97,
+              2,
+              0
+            ],
+            [
+              6,
+              0,
+              94,
+              0
+            ],
+            [
+              2,
+              0,
+              15,
+              83
+            ]
+          ]
+        }
+      ],
+      "seconds": 50.02737690000504
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed1_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 0.9875,
+        "loss": 0.19478963882681935,
+        "n": 400,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.99,
+          "loss": 0.19596390972960584,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.011621381372700312
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.1937903515960888,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010549367464590181
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.985,
+          "loss": 0.19551914749908372,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.010865289483310735
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.1938986613465841,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010592374450530722
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.1945430281869024,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010797361925181442
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.99,
+          "loss": 0.3163790728337796,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.09888988620122319
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.31337598593064264,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0971071290135042
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.3141327611725988,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.0976799057695072
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.3132101628930353,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.09744547323198974
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9875,
+          "loss": 0.31295532141873017,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.09691872088634955
+        }
+      ],
+      "seconds": 48.74949170000036
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed2_nodropout.pt",
+      "exact_statevector": {
+        "accuracy": 0.9775,
+        "loss": 0.27280820058067556,
+        "n": 400,
+        "matches_final_test_accuracy": true,
+        "matches_final_test_loss_lt_1e_6": true
+      },
+      "shot_noise_only": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.27326820391739304,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010665811363576496
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.2727077327744949,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010632950265549673
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.27380124470113565,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010979506416924465
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.27220943501380934,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010228077378196164
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.2723313430167565,
+          "n": 400,
+          "pred_differs_from_exact_count": 0,
+          "expectation_mean_abs_diff_vs_exact": 0.010453363670165023
+        }
+      ],
+      "noisy": [
+        {
+          "shot_seed": 0,
+          "shots": 1024,
+          "accuracy": 0.98,
+          "loss": 0.3901706517473992,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.10235879899859153
+        },
+        {
+          "shot_seed": 1,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.38964201768807966,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.10145968829506724
+        },
+        {
+          "shot_seed": 2,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.3907843423407501,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.1017701425430488
+        },
+        {
+          "shot_seed": 3,
+          "shots": 1024,
+          "accuracy": 0.98,
+          "loss": 0.38917988338772824,
+          "n": 400,
+          "pred_differs_from_exact_count": 1,
+          "expectation_mean_abs_diff_vs_exact": 0.10122768916388894
+        },
+        {
+          "shot_seed": 4,
+          "shots": 1024,
+          "accuracy": 0.9775,
+          "loss": 0.38888811531757467,
+          "n": 400,
+          "pred_differs_from_exact_count": 2,
+          "expectation_mean_abs_diff_vs_exact": 0.10039922331470813
+        }
+      ],
+      "seconds": 50.125064199994085
+    }
+  ],
+  "circuit_info": {
+    "binary": {
+      "n_qubits": 2,
+      "input_param_names": [
+        "x[0]",
+        "x[1]"
+      ],
+      "weight_param_names": [
+        "\u03b8[0]",
+        "\u03b8[1]",
+        "\u03b8[2]",
+        "\u03b8[3]",
+        "\u03b8[4]",
+        "\u03b8[5]"
+      ],
+      "transpiled_param_names": [
+        "x[0]",
+        "x[1]",
+        "\u03b8[0]",
+        "\u03b8[1]",
+        "\u03b8[2]",
+        "\u03b8[3]",
+        "\u03b8[4]",
+        "\u03b8[5]"
+      ],
+      "layout": {
+        "layout_present": false
+      }
+    },
+    "fourclass": {
+      "n_qubits": 4,
+      "input_param_names": [
+        "x[0]",
+        "x[1]",
+        "x[2]",
+        "x[3]"
+      ],
+      "weight_param_names": [
+        "\u03b8[0]",
+        "\u03b8[1]",
+        "\u03b8[2]",
+        "\u03b8[3]",
+        "\u03b8[4]",
+        "\u03b8[5]",
+        "\u03b8[6]",
+        "\u03b8[7]",
+        "\u03b8[8]",
+        "\u03b8[9]",
+        "\u03b8[10]",
+        "\u03b8[11]"
+      ],
+      "transpiled_param_names": [
+        "x[0]",
+        "x[1]",
+        "x[2]",
+        "x[3]",
+        "\u03b8[0]",
+        "\u03b8[1]",
+        "\u03b8[2]",
+        "\u03b8[3]",
+        "\u03b8[4]",
+        "\u03b8[5]",
+        "\u03b8[6]",
+        "\u03b8[7]",
+        "\u03b8[8]",
+        "\u03b8[9]",
+        "\u03b8[10]",
+        "\u03b8[11]"
+      ],
+      "layout": {
+        "layout_present": false
+      }
+    }
+  },
+  "summaries": {
+    "binary": {
+      "per_training_seed": [
+        {
+          "seed": 0,
+          "exact_statevector": {
+            "accuracy": 1.0,
+            "loss": 0.057322218938205785,
+            "n": 200,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.05731675047459857,
+              "std_sample_ddof1": 0.00020101120116453367,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.007879761459653334,
+              "std_sample_ddof1": 0.0005196610371114199,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.07837433225886392,
+              "std_sample_ddof1": 0.00028335270698511114,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.0890211020242053,
+              "std_sample_ddof1": 0.0009152998578053922,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "exact_statevector": {
+            "accuracy": 1.0,
+            "loss": 0.11917467970471876,
+            "n": 200,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.11898467794522308,
+              "std_sample_ddof1": 0.0002830863648900322,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.00896170455374625,
+              "std_sample_ddof1": 0.0004499457870372959,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.1493839937093753,
+              "std_sample_ddof1": 0.0004249057631935034,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.06712803537996787,
+              "std_sample_ddof1": 0.0007415064154643578,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "exact_statevector": {
+            "accuracy": 1.0,
+            "loss": 0.09121497272465705,
+            "n": 200,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.0910430803360834,
+              "std_sample_ddof1": 0.00018799041620689232,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.005339486930619765,
+              "std_sample_ddof1": 0.00026551190492399345,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 1.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.11720792100518443,
+              "std_sample_ddof1": 0.00020806528514890078,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.1025655129322405,
+              "std_sample_ddof1": 0.0006133169298210973,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            }
+          }
+        }
+      ],
+      "across_training_seeds_mean_of_seed_means": {
+        "exact_statevector_accuracy": {
+          "mean": 1.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "exact_statevector_loss": {
+          "mean": 0.08923729045586054,
+          "std_sample_ddof1": 0.030973620164351002,
+          "n": 3
+        },
+        "shot_noise_only_accuracy_mean_over_shotseeds": {
+          "mean": 1.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "noisy_accuracy_mean_over_shotseeds": {
+          "mean": 1.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "noisy_minus_exact_accuracy_mean_over_shotseeds": {
+          "mean": 0.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "noisy_minus_shot_noise_only_accuracy_mean_over_shotseeds": {
+          "mean": 0.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "shot_noise_only_minus_exact_accuracy_mean_over_shotseeds": {
+          "mean": 0.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "shot_noise_only_pred_differs_from_exact_mean": {
+          "mean": 0.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "noisy_pred_differs_from_exact_mean": {
+          "mean": 0.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        }
+      }
+    },
+    "fourclass": {
+      "per_training_seed": [
+        {
+          "seed": 0,
+          "exact_statevector": {
+            "accuracy": 0.9325,
+            "loss": 0.3700776337710383,
+            "n": 400,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 0.933,
+              "std_sample_ddof1": 0.0011180339887499207,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.36989603598455767,
+              "std_sample_ddof1": 0.0010831508972047371,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 1.2,
+              "std_sample_ddof1": 0.44721359549995804,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.010862528143995274,
+              "std_sample_ddof1": 0.0001875104283763005,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 0.9335000000000001,
+              "std_sample_ddof1": 0.002236067977499798,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.4848826645082379,
+              "std_sample_ddof1": 0.001094987051596379,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 2.6,
+              "std_sample_ddof1": 1.3416407864998738,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.0915855063214753,
+              "std_sample_ddof1": 0.0007458444104173552,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0010000000000000453,
+              "std_sample_ddof1": 0.002236067977499798,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0005000000000000337,
+              "std_sample_ddof1": 0.0020916500663351973,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": 0.0005000000000000115,
+              "std_sample_ddof1": 0.0011180339887499203,
+              "n": 5
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "exact_statevector": {
+            "accuracy": 0.9875,
+            "loss": 0.19478963882681935,
+            "n": 400,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 0.9875,
+              "std_sample_ddof1": 0.0017677669529663704,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.19474301967165297,
+              "std_sample_ddof1": 0.0009686925435097506,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.4,
+              "std_sample_ddof1": 0.5477225575051662,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.010885154939262679,
+              "std_sample_ddof1": 0.00043260988594893463,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 0.9879999999999999,
+              "std_sample_ddof1": 0.001118033988749871,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.3140106608497573,
+              "std_sample_ddof1": 0.001394779047129714,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.2,
+              "std_sample_ddof1": 0.44721359549995804,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.09760822302051478,
+              "std_sample_ddof1": 0.0007747249214772907,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0004999999999999894,
+              "std_sample_ddof1": 0.001118033988749871,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0005000000000000115,
+              "std_sample_ddof1": 0.0011180339887499205,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": -2.2204460492503132e-17,
+              "std_sample_ddof1": 0.0017677669529663704,
+              "n": 5
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "exact_statevector": {
+            "accuracy": 0.9775,
+            "loss": 0.27280820058067556,
+            "n": 400,
+            "matches_final_test_accuracy": true,
+            "matches_final_test_loss_lt_1e_6": true
+          },
+          "shot_noise_only": {
+            "accuracy": {
+              "mean": 0.9775,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.27286359188471787,
+              "std_sample_ddof1": 0.0006667844165403519,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.010591941818882364,
+              "std_sample_ddof1": 0.00027791453474257437,
+              "n": 5
+            }
+          },
+          "noisy": {
+            "accuracy": {
+              "mean": 0.9785,
+              "std_sample_ddof1": 0.001369306393762886,
+              "n": 5
+            },
+            "loss": {
+              "mean": 0.38973300209630635,
+              "std_sample_ddof1": 0.0007623820669263861,
+              "n": 5
+            },
+            "pred_differs_from_exact_count": {
+              "mean": 1.6,
+              "std_sample_ddof1": 0.5477225575051661,
+              "n": 5
+            },
+            "expectation_mean_abs_diff_vs_exact": {
+              "mean": 0.10144310846306093,
+              "std_sample_ddof1": 0.0007214251545674161,
+              "n": 5
+            }
+          },
+          "drops": {
+            "noisy_minus_exact_accuracy": {
+              "mean": 0.0009999999999999788,
+              "std_sample_ddof1": 0.001369306393762886,
+              "n": 5
+            },
+            "noisy_minus_shot_noise_only_accuracy": {
+              "mean": 0.0009999999999999788,
+              "std_sample_ddof1": 0.001369306393762886,
+              "n": 5
+            },
+            "shot_noise_only_minus_exact_accuracy": {
+              "mean": 0.0,
+              "std_sample_ddof1": 0.0,
+              "n": 5
+            }
+          }
+        }
+      ],
+      "across_training_seeds_mean_of_seed_means": {
+        "exact_statevector_accuracy": {
+          "mean": 0.9658333333333333,
+          "std_sample_ddof1": 0.029297326385411604,
+          "n": 3
+        },
+        "exact_statevector_loss": {
+          "mean": 0.27922515772617773,
+          "std_sample_ddof1": 0.0878200051078713,
+          "n": 3
+        },
+        "shot_noise_only_accuracy_mean_over_shotseeds": {
+          "mean": 0.9660000000000001,
+          "std_sample_ddof1": 0.02901292815280801,
+          "n": 3
+        },
+        "noisy_accuracy_mean_over_shotseeds": {
+          "mean": 0.9666666666666667,
+          "std_sample_ddof1": 0.02911328448205952,
+          "n": 3
+        },
+        "noisy_minus_exact_accuracy_mean_over_shotseeds": {
+          "mean": 0.0008333333333333378,
+          "std_sample_ddof1": 0.00028867513459482596,
+          "n": 3
+        },
+        "noisy_minus_shot_noise_only_accuracy_mean_over_shotseeds": {
+          "mean": 0.0006666666666666747,
+          "std_sample_ddof1": 0.0002886751345947876,
+          "n": 3
+        },
+        "shot_noise_only_minus_exact_accuracy_mean_over_shotseeds": {
+          "mean": 0.00016666666666666308,
+          "std_sample_ddof1": 0.0002886751345948259,
+          "n": 3
+        },
+        "shot_noise_only_pred_differs_from_exact_mean": {
+          "mean": 0.5333333333333333,
+          "std_sample_ddof1": 0.6110100926607787,
+          "n": 3
+        },
+        "noisy_pred_differs_from_exact_mean": {
+          "mean": 1.4666666666666668,
+          "std_sample_ddof1": 1.2055427546683417,
+          "n": 3
+        }
+      }
+    }
+  }
+}
