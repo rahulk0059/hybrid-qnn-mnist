@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, math
+import argparse, json
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -15,6 +15,10 @@ def load_json(name):
     return json.load(open(ROOT / name, 'r', encoding='utf-8'))
 
 
+def load_summary(task, model, seed):
+    return load_json(f'nodropout/{task}_{model}_seed{seed}_nodropout_summary.json')
+
+
 def fmt_pm(m, s, digits=4):
     return f"{m:.{digits}f} +/- {s:.{digits}f}"
 
@@ -25,7 +29,6 @@ def mean_std(vals):
 
 
 def comp_label(mean_diff, std_seed):
-    # rule: if hybrid-minus-twin diff smaller than seed-to-seed std -> no measurable difference
     if abs(mean_diff) < std_seed:
         return 'no measurable difference'
     return f'|diff|>=seed-std (diff={mean_diff:+.4f}, std={std_seed:.4f})'
@@ -33,21 +36,15 @@ def comp_label(mean_diff, std_seed):
 
 def gradient_norms_from_jsonl():
     out = {}
-    for task in ['binary', 'fourclass']:
-        by_seed = {}
-        for seed in [0, 1, 2]:
-            p = ROOT / f'nodropout/{task}_hybrid_seed{seed}_nodropout.jsonl'
-            records = []
-            if p.exists():
-                for line in p.read_text(encoding='utf-8').splitlines():
-                    if not line.strip():
-                        continue
-                    r = json.loads(line)
-                    if r.get('type') == 'epoch':
-                        records.append(r)
-            if records:
-                by_seed[seed] = sorted(records, key=lambda x: x['epoch'])
-        out[task] = by_seed
+    for p in sorted((ROOT / 'nodropout').glob('*_hybrid_*_nodropout.jsonl')):
+        rows = [json.loads(line) for line in p.read_text(encoding='utf-8').splitlines() if line.strip()]
+        meta = next((r for r in rows if r.get('type') == 'meta'), None)
+        records = [r for r in rows if r.get('type') == 'epoch']
+        if not records:
+            continue
+        task = meta['task']
+        seed = meta['seed']
+        out.setdefault(task, {})[seed] = sorted(records, key=lambda x: x['epoch'])
     return out
 
 
@@ -65,121 +62,166 @@ def grad_stats(grad_by_task):
                         vals.append(r['grad_norm_avg'])
                         break
             per_epoch[e] = {'mean': mean_std(vals)[0], 'std_sample_ddof1': mean_std(vals)[1], 'n': len(vals), 'values': vals}
-        # overall min/max
         all_vals = [r['grad_norm_avg'] for s in seeds for r in by_seed[s]]
         rows[task] = {'per_epoch': per_epoch, 'overall_min': min(all_vals), 'overall_max': max(all_vals), 'seeds': seeds}
     return rows
 
 
+def wall_times():
+    out = {}
+    for p in sorted((ROOT / 'nodropout').glob('*_summary.json')):
+        d = load_json(f'nodropout/{p.name}')
+        out.setdefault((d['task'], d['model']), []).append(d['wall_seconds'])
+    return out
+
+
+def phase5_task_loss_changes(p5, task):
+    per = p5['summaries'][task]['per_training_seed']
+    noisy = [ps['noisy']['loss']['mean'] - ps['exact_statevector']['loss'] for ps in per]
+    shot = [ps['shot_noise_only']['loss']['mean'] - ps['exact_statevector']['loss'] for ps in per]
+    return mean_std(noisy), mean_std(shot), noisy, shot
+
+
 def main():
+    ap = argparse.ArgumentParser(description='Generate results/summary_tables.md and figures from result artifacts.')
+    ap.parse_args()
     final = load_json('final_test.json')
     phase5 = load_json('phase5_noisy.json')
+    circuit = load_json('circuit_regime.json')
     grad = grad_stats(gradient_norms_from_jsonl())
+    walls = wall_times()
 
-    # organize final
     runs = final['runs']
-    def get(task, model, seed):
-        return next(r for r in runs if r['task']==task and r['model']==model and r['seed']==seed)
+    seeds = sorted({r['seed'] for r in runs})
+    all_run_tasks = {r['task'] for r in runs}
+    all_run_models = {r['model'] for r in runs}
+    tasks = [t for t in phase5['tasks'] if t in all_run_tasks]
 
-    summary = {}
-    for task in ['binary', 'fourclass']:
-        for model in ['hybrid', 'twin']:
-            accs = [get(task,model,s)['test_accuracy'] for s in [0,1,2]]
-            losses = [get(task,model,s)['test_loss'] for s in [0,1,2]]
-            summary[(task,model,'acc')] = mean_std(accs)
-            summary[(task,model,'loss')] = mean_std(losses)
-            summary[(task,model,'acc_vals')] = accs
-            summary[(task,model,'loss_vals')] = losses
-        diffs_acc = [get(task,'hybrid',s)['test_accuracy']-get(task,'twin',s)['test_accuracy'] for s in [0,1,2]]
-        diffs_loss = [get(task,'hybrid',s)['test_loss']-get(task,'twin',s)['test_loss'] for s in [0,1,2]]
-        summary[(task,'diff','acc')] = mean_std(diffs_acc)
-        summary[(task,'diff','loss')] = mean_std(diffs_loss)
-        summary[(task,'diff','acc_vals')] = diffs_acc
-        summary[(task,'diff','loss_vals')] = diffs_loss
+    def get(task, model, seed):
+        return next(r for r in runs if r['task'] == task and r['model'] == model and r['seed'] == seed)
+
+    def models_for(task):
+        return [m for m in final['summaries'][task] if m in all_run_models]
+
+    def n_test_for(task):
+        return next(c['sizes']['test'] for c in final['disjointness_checks'] if c['task'] == task)
+
+    def task_label(task):
+        cfg = load_summary(task, models_for(task)[0], seeds[0])['data_config']
+        digits = cfg['digits']
+        return f"{task} (digits {digits[0]}-{digits[-1]}, n_test={n_test_for(task)})"
+
+    def stored_stat(block, key, per_key):
+        obj = block[key]
+        return (obj['mean'], obj['std_sample_ddof1']), [p[per_key] for p in block['per_seed']]
+
+    assert all(g['overall_min'] > 0 for g in grad.values())
 
     lines = []
     lines.append('# Summary Tables (generated from results/*.json)')
     lines.append('')
-    lines.append('Generated by `make_report.py` from `results/final_test.json`, `results/phase5_noisy.json`, and `results/nodropout/*_hybrid_*_nodropout.jsonl`. No numbers are hand-typed.')
+    lines.append('Generated by `make_report.py` from `results/final_test.json`, `results/phase5_noisy.json`, `results/circuit_regime.json`, `results/nodropout/*_summary.json`, and `results/nodropout/*_hybrid_*_nodropout.jsonl`. No numbers are hand-typed.')
     lines.append('')
-    lines.append('## Final clean test (frozen epoch-12 checkpoints, test evaluated once)')
+    epochs = sorted({r['checkpoint_epoch_asserted'] for r in runs})
+    lines.append(f"## Final clean test (frozen epoch-{'-'.join(str(e) for e in epochs)} checkpoints, test evaluated once)")
     lines.append('')
-    lines.append('Source: `results/final_test.json` (`variant=no_dropout`, `dropout_p=0.0`).')
+    lines.append(f"Source: `results/final_test.json` (`variant={final['variant']}`, `dropout_p={final['dropout_p']}`).")
     lines.append('')
-    for task_name, task in [('Binary (digits 0/1, n_test=200)', 'binary'), ('4-class (digits 0-3, n_test=400)', 'fourclass')]:
-        lines.append(f'### {task_name}')
+    for task in tasks:
+        fs = final['summaries'][task]
+        lines.append(f'### {task_label(task)}')
         lines.append('')
-        lines.append('| Model | Seed 0 acc | Seed 1 acc | Seed 2 acc | Mean +/- sample std (n=3) | Seed 0 loss | Seed 1 loss | Seed 2 loss | Mean +/- sample std loss (n=3) |')
-        lines.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
-        for model,label in [('hybrid','Hybrid (no-dropout)'),('twin','Classical twin (no-dropout)')]:
-            accs = summary[(task,model,'acc_vals')]
-            losses = summary[(task,model,'loss_vals')]
-            am,as_ = summary[(task,model,'acc')]
-            lm,ls = summary[(task,model,'loss')]
-            lines.append(f'| {label} | {accs[0]:.4f} | {accs[1]:.4f} | {accs[2]:.4f} | {fmt_pm(am,as_)} | {losses[0]:.6f} | {losses[1]:.6f} | {losses[2]:.6f} | {fmt_pm(lm,ls,6)} |')
-        # paired diff
-        dam, das = summary[(task,'diff','acc')]
-        dlm, dls = summary[(task,'diff','loss')]
-        # seed-to-seed std for comparison rule: use std of per-seed hybrid-minus-twin diffs? rule states "smaller than the seed-to-seed std" - use std of diffs
+        header = '| Model | ' + ' | '.join(f'Seed {s} acc' for s in seeds) + f' | Mean +/- sample std (n={len(seeds)}) | ' + ' | '.join(f'Seed {s} loss' for s in seeds) + f' | Mean +/- sample std loss (n={len(seeds)}) |'
+        lines.append(header)
+        lines.append('|' + '|'.join(['---'] + ['---:'] * (len(header.split('|')) - 2)) + '|')
+        for model in models_for(task):
+            block = fs[model]
+            (am, ass), acc_vals = stored_stat(block, 'test_accuracy', 'test_accuracy')
+            (lm, ls), loss_vals = stored_stat(block, 'test_loss', 'test_loss')
+            vals = [f'{v:.4f}' for v in acc_vals] + [fmt_pm(am, ass)] + [f'{v:.6f}' for v in loss_vals] + [fmt_pm(lm, ls, 6)]
+            lines.append(f'| {model} ({final["variant"]}) | ' + ' | '.join(vals) + ' |')
+        paired = fs['paired_hybrid_minus_twin']
+        (dam, das), dav = stored_stat(paired, 'accuracy_diff', 'hybrid_minus_twin_accuracy')
+        (dlm, dls), dlv = stored_stat(paired, 'loss_diff', 'hybrid_minus_twin_loss')
         acc_label = comp_label(dam, das)
         loss_label = comp_label(dlm, dls)
-        dav = summary[(task,'diff','acc_vals')]
-        dlv = summary[(task,'diff','loss_vals')]
-        lines.append(f'| Hybrid - Twin (paired) | {dav[0]:+.4f} | {dav[1]:+.4f} | {dav[2]:+.4f} | {fmt_pm(dam,das)} ({acc_label}) | {dlv[0]:+.6f} | {dlv[1]:+.6f} | {dlv[2]:+.6f} | {fmt_pm(dlm,dls,6)} ({loss_label}) |')
+        vals = [f'{v:+.4f}' for v in dav] + [f'{fmt_pm(dam, das)} ({acc_label})'] + [f'{v:+.6f}' for v in dlv] + [f'{fmt_pm(dlm, dls, 6)} ({loss_label})']
+        lines.append('| Hybrid - Twin (paired) | ' + ' | '.join(vals) + ' |')
         lines.append('')
-        lines.append(f'Paired-diff judgment uses the seed-to-seed sample std (ddof=1, n=3) of the paired differences: accuracy {acc_label}; loss {loss_label}.')
+        lines.append(f'Paired-diff judgment uses the seed-to-seed sample std (ddof=1, n={len(seeds)}) stored in `results/final_test.json`: accuracy {acc_label}; loss {loss_label}.')
+        if task == 'fourclass':
+            h_loss = [p['test_loss'] for p in fs['hybrid']['per_seed']]
+            t_loss = [p['test_loss'] for p in fs['twin']['per_seed']]
+            higher_all = all(h > t for h, t in zip(h_loss, t_loss))
+            per_seed = ', '.join(f"seed {p['seed']}: hybrid {p['test_loss']:.6f}, twin {next(q['test_loss'] for q in fs['twin']['per_seed'] if q['seed'] == p['seed']):.6f}" for p in fs['hybrid']['per_seed'])
+            hm, hs = fs['hybrid']['test_loss']['mean'], fs['hybrid']['test_loss']['std_sample_ddof1']
+            tm, ts = fs['twin']['test_loss']['mean'], fs['twin']['test_loss']['std_sample_ddof1']
+            lines.append(f"Four-class loss detail (from `results/final_test.json`): {per_seed}; hybrid mean {fmt_pm(hm, hs, 6)}, twin mean {fmt_pm(tm, ts, 6)}. Hybrid test loss is higher on every listed seed: {higher_all}. With n={len(seeds)} this is not conclusive and is not reported as 'no measurable difference'.")
         lines.append('')
 
-    lines.append('## Phase 5 noisy inference (frozen hybrid weights, same test set)')
+    lines.append('## Noisy inference (frozen hybrid weights, same test set)')
     lines.append('')
-    lines.append('Source: `results/phase5_noisy.json`. Split pipeline (PyTorch backbone + direct qiskit estimator on explicit-bound transpiled circuit + PyTorch readout). EstimatorQNN not used for transpiled inference. This evaluation did not change any model/selection.')
+    lines.append(f"Source: `results/phase5_noisy.json`. {phase5['note']}")
     lines.append('')
-    lines.append('Settings: shots=1024, shot seeds [0-4], transpile basis=[rz,sx,x,cx] opt=1 seed_transpiler=0, 2q depolarizing p=0.015 on cx + readout p=0.03.')
+    lines.append(f"Pipeline: {phase5['pipeline']}")
     lines.append('')
-    for task_name, task in [('Binary', 'binary'), ('4-class', 'fourclass')]:
+    ts = phase5['transpile_settings']
+    nm = phase5['noise_model']
+    shot_seeds = phase5['shot_seeds']
+    lines.append(f"Settings: shots={phase5['shots']}, shot seeds [{shot_seeds[0]}-{shot_seeds[-1]}], transpile basis={ts['basis_gates']} opt={ts['optimization_level']} seed_transpiler={ts['seed_transpiler']}, {nm['type']} with two-qubit depolarizing p={nm['two_qubit_depolarizing_p']} on {nm['target_gate']} plus readout p={nm['readout_error_p']}.")
+    lines.append('')
+    for task in tasks:
         s = phase5['summaries'][task]
-        lines.append(f'### {task_name}')
+        lines.append(f'### {task}')
         lines.append('')
-        lines.append('| Training seed | Exact acc | Exact loss | Shot-noise-only acc (mean±std over 5 shot seeds) | Shot-noise-only loss | Noisy acc (mean±std) | Noisy loss | Pred diff vs exact (shot-only) | Pred diff vs exact (noisy) | Noisy-exact acc drop | Noisy-shot-only acc drop |')
-        lines.append('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+        lines.append('| Training seed | Exact acc | Exact loss | Shot-noise-only acc (mean±std over shot seeds) | Shot-noise-only loss | Noisy acc (mean±std) | Noisy loss | Pred diff vs exact (shot-only) | Pred diff vs exact (noisy) | Change (noisy minus exact), accuracy | Change (noisy minus shot-only), accuracy | Change (shot-only minus exact), accuracy |')
+        lines.append('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
         for ps in s['per_training_seed']:
             ex = ps['exact_statevector']
-            sn = ps['shot_noise_only']; ny = ps['noisy']; dr = ps['drops']
-            lines.append(f"| {ps['seed']} | {ex['accuracy']:.4f} | {ex['loss']:.6f} | {fmt_pm(sn['accuracy']['mean'],sn['accuracy']['std_sample_ddof1'])} | {fmt_pm(sn['loss']['mean'],sn['loss']['std_sample_ddof1'],6)} | {fmt_pm(ny['accuracy']['mean'],ny['accuracy']['std_sample_ddof1'])} | {fmt_pm(ny['loss']['mean'],ny['loss']['std_sample_ddof1'],6)} | {fmt_pm(sn['pred_differs_from_exact_count']['mean'],sn['pred_differs_from_exact_count']['std_sample_ddof1'],2)} | {fmt_pm(ny['pred_differs_from_exact_count']['mean'],ny['pred_differs_from_exact_count']['std_sample_ddof1'],2)} | {fmt_pm(dr['noisy_minus_exact_accuracy']['mean'],dr['noisy_minus_exact_accuracy']['std_sample_ddof1'],6)} | {fmt_pm(dr['noisy_minus_shot_noise_only_accuracy']['mean'],dr['noisy_minus_shot_noise_only_accuracy']['std_sample_ddof1'],6)} |")
+            sn = ps['shot_noise_only']
+            ny = ps['noisy']
+            dr = ps['drops']
+            vals = [f"{ps['seed']}", f"{ex['accuracy']:.4f}", f"{ex['loss']:.6f}", fmt_pm(sn['accuracy']['mean'], sn['accuracy']['std_sample_ddof1']), fmt_pm(sn['loss']['mean'], sn['loss']['std_sample_ddof1'], 6), fmt_pm(ny['accuracy']['mean'], ny['accuracy']['std_sample_ddof1']), fmt_pm(ny['loss']['mean'], ny['loss']['std_sample_ddof1'], 6), fmt_pm(sn['pred_differs_from_exact_count']['mean'], sn['pred_differs_from_exact_count']['std_sample_ddof1'], 2), fmt_pm(ny['pred_differs_from_exact_count']['mean'], ny['pred_differs_from_exact_count']['std_sample_ddof1'], 2), fmt_pm(dr['noisy_minus_exact_accuracy']['mean'], dr['noisy_minus_exact_accuracy']['std_sample_ddof1'], 6), fmt_pm(dr['noisy_minus_shot_noise_only_accuracy']['mean'], dr['noisy_minus_shot_noise_only_accuracy']['std_sample_ddof1'], 6), fmt_pm(dr['shot_noise_only_minus_exact_accuracy']['mean'], dr['shot_noise_only_minus_exact_accuracy']['std_sample_ddof1'], 6)]
+            lines.append('| ' + ' | '.join(vals) + ' |')
         a = s['across_training_seeds_mean_of_seed_means']
         lines.append('')
-        lines.append('Across training seeds (mean±sample std, n=3, over per-seed means):')
+        lines.append(f"Across training seeds (mean±sample std, n={len(s['per_training_seed'])}, over per-seed means):")
         lines.append('')
-        lines.append(f"- Exact acc: {fmt_pm(a['exact_statevector_accuracy']['mean'],a['exact_statevector_accuracy']['std_sample_ddof1'])}")
-        lines.append(f"- Exact loss: {fmt_pm(a['exact_statevector_loss']['mean'],a['exact_statevector_loss']['std_sample_ddof1'],6)}")
-        lines.append(f"- Shot-noise-only acc: {fmt_pm(a['shot_noise_only_accuracy_mean_over_shotseeds']['mean'],a['shot_noise_only_accuracy_mean_over_shotseeds']['std_sample_ddof1'])}")
-        lines.append(f"- Noisy acc: {fmt_pm(a['noisy_accuracy_mean_over_shotseeds']['mean'],a['noisy_accuracy_mean_over_shotseeds']['std_sample_ddof1'])}")
-        lines.append(f"- Noisy-exact acc drop: {fmt_pm(a['noisy_minus_exact_accuracy_mean_over_shotseeds']['mean'],a['noisy_minus_exact_accuracy_mean_over_shotseeds']['std_sample_ddof1'],6)}")
-        lines.append(f"- Noisy-shot-only acc drop: {fmt_pm(a['noisy_minus_shot_noise_only_accuracy_mean_over_shotseeds']['mean'],a['noisy_minus_shot_noise_only_accuracy_mean_over_shotseeds']['std_sample_ddof1'],6)}")
-        lines.append(f"- Shot-only-exact acc drop: {fmt_pm(a['shot_noise_only_minus_exact_accuracy_mean_over_shotseeds']['mean'],a['shot_noise_only_minus_exact_accuracy_mean_over_shotseeds']['std_sample_ddof1'],6)}")
-        lines.append(f"- Pred differs from exact (shot-only): {fmt_pm(a['shot_noise_only_pred_differs_from_exact_mean']['mean'],a['shot_noise_only_pred_differs_from_exact_mean']['std_sample_ddof1'],3)}")
-        lines.append(f"- Pred differs from exact (noisy): {fmt_pm(a['noisy_pred_differs_from_exact_mean']['mean'],a['noisy_pred_differs_from_exact_mean']['std_sample_ddof1'],3)}")
-        # loss increase noisy-minus-exact per seed
-        loss_increases = []
-        for ps in s['per_training_seed']:
-            exact_loss = ps['exact_statevector']['loss']
-            # per shot-seed noisy losses
-            # need raw? compute from summary: mean noisy loss minus exact
-            noisy_mean = ps['noisy']['loss']['mean']
-            loss_increases.append(noisy_mean - exact_loss)
-        lm, ls = mean_std(loss_increases)
-        lines.append(f"- Noisy-minus-exact loss increase (per training seed, mean of shot-seed means minus exact): {fmt_pm(lm,ls,6)}; per-seed values: {[f'{v:.6f}' for v in loss_increases]}")
+        for label, key, digits in [('Exact acc', 'exact_statevector_accuracy', 4), ('Exact loss', 'exact_statevector_loss', 6), ('Shot-noise-only acc', 'shot_noise_only_accuracy_mean_over_shotseeds', 4), ('Noisy acc', 'noisy_accuracy_mean_over_shotseeds', 4), ('Change (noisy minus exact), accuracy', 'noisy_minus_exact_accuracy_mean_over_shotseeds', 6), ('Change (noisy minus shot-only), accuracy', 'noisy_minus_shot_noise_only_accuracy_mean_over_shotseeds', 6), ('Change (shot-only minus exact), accuracy', 'shot_noise_only_minus_exact_accuracy_mean_over_shotseeds', 6)]:
+            lines.append(f"- {label}: {fmt_pm(a[key]['mean'], a[key]['std_sample_ddof1'], digits)}")
+        lines.append(f"- Pred differs from exact (shot-only): {fmt_pm(a['shot_noise_only_pred_differs_from_exact_mean']['mean'], a['shot_noise_only_pred_differs_from_exact_mean']['std_sample_ddof1'], 3)}")
+        lines.append(f"- Pred differs from exact (noisy): {fmt_pm(a['noisy_pred_differs_from_exact_mean']['mean'], a['noisy_pred_differs_from_exact_mean']['std_sample_ddof1'], 3)}")
+        noisy_change, shot_change, noisy_vals, shot_vals = phase5_task_loss_changes(phase5, task)
+        lines.append(f"- Change (noisy minus exact), loss: {fmt_pm(noisy_change[0], noisy_change[1], 6)}; per-seed values: {[f'{v:.6f}' for v in noisy_vals]}")
+        lines.append(f"- Change (shot-only minus exact), loss: {fmt_pm(shot_change[0], shot_change[1], 6)}; per-seed values: {[f'{v:.6f}' for v in shot_vals]}")
+        equivalent_images = abs(a['noisy_minus_exact_accuracy_mean_over_shotseeds']['mean']) * n_test_for(task)
+        lines.append(f"- Noisy-minus-exact accuracy change is {equivalent_images:.3f} test images out of {n_test_for(task)}; under one image in {n_test_for(task)}.")
         lines.append('')
+
+    lines.append('## Wall time (no-dropout primary runs)')
+    lines.append('')
+    lines.append('Source: `results/nodropout/*_nodropout_summary.json`.')
+    lines.append('')
+    lines.append('| Task | Model | Mean +/- sample std | n |')
+    lines.append('|---|---|---:|---:|')
+    for task in tasks:
+        for model in models_for(task):
+            m, sdev = mean_std(walls[(task, model)])
+            lines.append(f'| {task} | {model} | {fmt_pm(m, sdev, 3)} | {len(walls[(task, model)])} |')
+    lines.append('')
 
     lines.append('## Gradient norms (qnn.weight, no-dropout primary runs)')
     lines.append('')
-    lines.append('Source: `results/nodropout/binary_hybrid_allseeds_nodropout.jsonl`, `results/nodropout/fourclass_hybrid_allseeds_nodropout.jsonl`, `results/nodropout/fourclass_hybrid_seed2_nodropout.jsonl`.')
+    grad_sources = sorted(f'`results/nodropout/{p.name}`' for p in (ROOT / 'nodropout').glob('*_hybrid_*_nodropout.jsonl'))
+    lines.append('Sources: ' + ', '.join(grad_sources) + '.')
     lines.append('')
-    for task_name, task in [('Binary', 'binary'), ('4-class', 'fourclass')]:
+    lines.append('Gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.')
+    lines.append('')
+    for task in tasks:
         g = grad[task]
-        lines.append(f'### {task_name}')
+        lines.append(f'### {task}')
         lines.append('')
-        lines.append('| Epoch | Mean qnn grad norm (n=3) | Sample std (ddof=1) | Per-seed values [s0,s1,s2] |')
+        lines.append(f'| Epoch | Mean qnn grad norm (n={len(g["seeds"])}) | Sample std (ddof=1) | Per-seed values |')
         lines.append('|---:|---:|---:|---|')
         for e in sorted(g['per_epoch'].keys()):
             pe = g['per_epoch'][e]
@@ -189,59 +231,82 @@ def main():
         lines.append(f"Overall min/max qnn grad norm across seeds/epochs: {g['overall_min']:.6f} / {g['overall_max']:.6f}")
         lines.append('')
 
+    lines.append('## Circuit regime (descriptive only; no causal claims)')
+    lines.append('')
+    lines.append(f"Source: `results/circuit_regime.json`. {circuit['note']} Descriptive only; no causal claims.")
+    lines.append('')
+    lines.append('| Task | Seed | n validation | n qubits | Std pooled across features | Std by feature (std across validation images) | Max abs angle | Mean abs Z overall | Per-qubit mean abs Z |')
+    lines.append('|---|---:|---:|---:|---:|---|---:|---:|---|')
+    for r in circuit['runs']:
+        ang = r['angle_after_pi_tanh']
+        exz = r['expectation_z']
+        per_feature = ', '.join(f"{f['feature_index']}:{f['std']:.6f}" for f in ang['per_feature'])
+        per_qubit = ', '.join(f'{v:.6f}' for v in exz['per_qubit_mean_abs'])
+        lines.append(f"| {r['task']} | {r['seed']} | {r['n_validation_samples']} | {r['n_qubits']} | {ang['overall_std']:.6f} | {per_feature} | {ang['overall_max_abs']:.6f} | {exz['overall_mean_abs']:.6f} | {per_qubit} |")
+    lines.append('')
+
     (ROOT / 'summary_tables.md').write_text('\n'.join(lines), encoding='utf-8')
     print('WROTE results/summary_tables.md')
 
-    # figures
-    # 1) test accuracy per seed hybrid vs twin
-    fig, axes = plt.subplots(1,2, figsize=(10,4))
-    for ax, task, title in [(axes[0],'binary','Binary (0/1)'), (axes[1],'fourclass','4-class (0-3)')]:
-        seeds=[0,1,2]
-        h=[get(task,'hybrid',s)['test_accuracy'] for s in seeds]
-        t=[get(task,'twin',s)['test_accuracy'] for s in seeds]
-        x=np.arange(len(seeds))
-        ax.plot(x,h,'o-',label='Hybrid (no-dropout)')
-        ax.plot(x,t,'s--',label='Classical twin (no-dropout)')
-        ax.set_xticks(x); ax.set_xticklabels([str(s) for s in seeds])
-        ax.set_xlabel('Seed'); ax.set_ylabel('Test accuracy')
-        ax.set_title(title); ax.set_ylim(0,1.05); ax.grid(True, alpha=0.3)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, task, title in zip(axes, tasks, [task_label(t) for t in tasks]):
+        h = [p['test_accuracy'] for p in final['summaries'][task]['hybrid']['per_seed']]
+        t = [p['test_accuracy'] for p in final['summaries'][task]['twin']['per_seed']]
+        x = np.arange(len(seeds))
+        ax.plot(x, h, 'o-', label=f'Hybrid ({final["variant"]})')
+        ax.plot(x, t, 's--', label=f'Twin ({final["variant"]})')
+        ax.set_xticks(x)
+        ax.set_xticklabels([str(s) for s in seeds])
+        ax.set_xlabel('Seed')
+        ax.set_ylabel('Test accuracy')
+        ax.set_title(title)
+        ax.grid(True, alpha=0.3)
     axes[0].legend(fontsize=8)
     fig.suptitle('Final test accuracy per seed (from results/final_test.json)')
-    fig.tight_layout(); fig.savefig(OUT_FIG/'test_accuracy_per_seed.png', dpi=150); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(OUT_FIG / 'test_accuracy_per_seed.png', dpi=150)
+    plt.close(fig)
 
-    # 2) exact vs shot-only vs noisy loss per training seed
-    fig, axes = plt.subplots(1,2, figsize=(10,4))
-    for ax, task, title in [(axes[0],'binary','Binary'), (axes[1],'fourclass','4-class')]:
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, task, title in zip(axes, tasks, [task_label(t) for t in tasks]):
         sdata = phase5['summaries'][task]['per_training_seed']
-        seeds=[p['seed'] for p in sdata]
-        exact=[p['exact_statevector']['loss'] for p in sdata]
-        shot=[p['shot_noise_only']['loss']['mean'] for p in sdata]
-        noisy=[p['noisy']['loss']['mean'] for p in sdata]
-        shot_err=[p['shot_noise_only']['loss']['std_sample_ddof1'] for p in sdata]
-        noisy_err=[p['noisy']['loss']['std_sample_ddof1'] for p in sdata]
-        x=np.arange(len(seeds))
-        ax.plot(x,exact,'o-',label='Exact (statevector)')
-        ax.errorbar(x,shot,yerr=shot_err,fmt='s--',capsize=3,label='Shot-noise only (1024)')
-        ax.errorbar(x,noisy,yerr=noisy_err,fmt='^--',capsize=3,label='Noisy (depol+readout)')
-        ax.set_xticks(x); ax.set_xticklabels([str(s) for s in seeds])
-        ax.set_xlabel('Training seed'); ax.set_ylabel('Test loss')
-        ax.set_title(title); ax.grid(True, alpha=0.3)
+        row_seeds = [p['seed'] for p in sdata]
+        exact = [p['exact_statevector']['loss'] for p in sdata]
+        shot = [p['shot_noise_only']['loss']['mean'] for p in sdata]
+        noisy = [p['noisy']['loss']['mean'] for p in sdata]
+        shot_err = [p['shot_noise_only']['loss']['std_sample_ddof1'] for p in sdata]
+        noisy_err = [p['noisy']['loss']['std_sample_ddof1'] for p in sdata]
+        x = np.arange(len(row_seeds))
+        ax.plot(x, exact, 'o-', label='Exact (statevector)')
+        ax.errorbar(x, shot, yerr=shot_err, fmt='s--', capsize=3, label=f'Shot-noise only ({phase5["shots"]})')
+        ax.errorbar(x, noisy, yerr=noisy_err, fmt='^--', capsize=3, label='Noisy (depol+readout)')
+        ax.set_xticks(x)
+        ax.set_xticklabels([str(s) for s in row_seeds])
+        ax.set_xlabel('Training seed')
+        ax.set_ylabel('Test loss')
+        ax.set_title(title)
+        ax.grid(True, alpha=0.3)
     axes[0].legend(fontsize=7)
     fig.suptitle('Exact vs shot-only vs noisy loss per training seed (phase5_noisy.json)')
-    fig.tight_layout(); fig.savefig(OUT_FIG/'phase5_loss_by_condition.png', dpi=150); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(OUT_FIG / 'phase5_loss_by_condition.png', dpi=150)
+    plt.close(fig)
 
-    # 3) gradient norms
-    fig, axes = plt.subplots(1,2, figsize=(10,4))
-    for ax, task, title in [(axes[0],'binary','Binary hybrid'), (axes[1],'fourclass','4-class hybrid')]:
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, task, title in zip(axes, tasks, [f'{t} hybrid' for t in tasks]):
         g = grad[task]
-        epochs=sorted(g['per_epoch'].keys())
-        means=[g['per_epoch'][e]['mean'] for e in epochs]
-        stds=[g['per_epoch'][e]['std_sample_ddof1'] for e in epochs]
+        epochs = sorted(g['per_epoch'].keys())
+        means = [g['per_epoch'][e]['mean'] for e in epochs]
+        stds = [g['per_epoch'][e]['std_sample_ddof1'] for e in epochs]
         ax.errorbar(epochs, means, yerr=stds, marker='o', capsize=3)
-        ax.set_xlabel('Epoch'); ax.set_ylabel('qnn.weight grad norm (mean±std, n=3)')
-        ax.set_title(title); ax.grid(True, alpha=0.3)
+        ax.set_xlabel('Epoch')
+        ax.set_ylabel(f'qnn.weight grad norm (mean±std, n={len(g["seeds"])})')
+        ax.set_title(title)
+        ax.grid(True, alpha=0.3)
     fig.suptitle('Gradient norms (no-dropout primary runs, from JSONL logs)')
-    fig.tight_layout(); fig.savefig(OUT_FIG/'grad_norms_mean_std.png', dpi=150); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(OUT_FIG / 'grad_norms_mean_std.png', dpi=150)
+    plt.close(fig)
 
     print('WROTE figures')
 

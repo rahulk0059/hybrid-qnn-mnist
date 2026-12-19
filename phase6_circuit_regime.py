@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, math, warnings
+import argparse, json, math, warnings
 from pathlib import Path
 import numpy as np
 import torch
@@ -41,6 +41,8 @@ def bind(bi, x, w):
 
 
 def main():
+    ap = argparse.ArgumentParser(description='Write results/circuit_regime.json from frozen hybrid checkpoints.')
+    ap.parse_args()
     final = json.load(open('results/final_test.json'))
     rows = []
     out = {
