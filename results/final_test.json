@@ -1,0 +1,737 @@
+{
+  "status": "completed",
+  "quick": false,
+  "variant": "no_dropout_primary",
+  "dropout_p": 0.0,
+  "note": "Primary variant is no-dropout (deviation from handbook Dropout2d p=0.5), selected on validation only. Test evaluated ONCE per model.",
+  "disjointness_checks": [
+    {
+      "task": "binary",
+      "seed": 0,
+      "quick": false,
+      "sizes": {
+        "train": 400,
+        "val": 100,
+        "test": 200
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 0,
+        "val_test_raw_index_overlap_different_sources": 1
+      }
+    },
+    {
+      "task": "binary",
+      "seed": 1,
+      "quick": false,
+      "sizes": {
+        "train": 400,
+        "val": 100,
+        "test": 200
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 2,
+        "val_test_raw_index_overlap_different_sources": 0
+      }
+    },
+    {
+      "task": "binary",
+      "seed": 2,
+      "quick": false,
+      "sizes": {
+        "train": 400,
+        "val": 100,
+        "test": 200
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 3,
+        "val_test_raw_index_overlap_different_sources": 0
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 0,
+      "quick": false,
+      "sizes": {
+        "train": 800,
+        "val": 200,
+        "test": 400
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 5,
+        "val_test_raw_index_overlap_different_sources": 3
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 1,
+      "quick": false,
+      "sizes": {
+        "train": 800,
+        "val": 200,
+        "test": 400
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 8,
+        "val_test_raw_index_overlap_different_sources": 3
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 2,
+      "quick": false,
+      "sizes": {
+        "train": 800,
+        "val": 200,
+        "test": 400
+      },
+      "source_splits": {
+        "train_val_from_train_split": true,
+        "test_from_train_split": false
+      },
+      "pairwise_overlaps": {
+        "train_val_same_source": 0,
+        "train_test_raw_index_overlap_different_sources": 7,
+        "val_test_raw_index_overlap_different_sources": 2
+      }
+    }
+  ],
+  "runs": [
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed0_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 6,
+        "classical_params": 17452
+      },
+      "test_loss": 0.05732221767306328,
+      "test_accuracy": 1.0,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed1_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 6,
+        "classical_params": 17452
+      },
+      "test_loss": 0.11917468070983887,
+      "test_accuracy": 1.0,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "binary",
+      "model": "hybrid",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed2_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 6,
+        "classical_params": 17452
+      },
+      "test_loss": 0.09121497988700866,
+      "test_accuracy": 1.0,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "binary",
+      "model": "twin",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/binary_twin_seed0_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 0,
+        "classical_params": 17458
+      },
+      "test_loss": 0.10413991540670395,
+      "test_accuracy": 1.0,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "binary",
+      "model": "twin",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/binary_twin_seed1_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 0,
+        "classical_params": 17458
+      },
+      "test_loss": 0.08385722488164901,
+      "test_accuracy": 1.0,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "binary",
+      "model": "twin",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/binary_twin_seed2_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17458,
+        "trainable_params": 17458,
+        "quantum_params": 0,
+        "classical_params": 17458
+      },
+      "test_loss": 0.10972569763660431,
+      "test_accuracy": 0.995,
+      "test_count": 200,
+      "confusion_matrix": [
+        [
+          99,
+          1
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed0_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17608,
+        "trainable_params": 17608,
+        "quantum_params": 12,
+        "classical_params": 17596
+      },
+      "test_loss": 0.3700776565074921,
+      "test_accuracy": 0.9325,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          99,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          97,
+          3,
+          0
+        ],
+        [
+          6,
+          0,
+          94,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          83
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed1_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17608,
+        "trainable_params": 17608,
+        "quantum_params": 12,
+        "classical_params": 17596
+      },
+      "test_loss": 0.1947896385192871,
+      "test_accuracy": 0.9875,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          99,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          96
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "hybrid",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed2_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17608,
+        "trainable_params": 17608,
+        "quantum_params": 12,
+        "classical_params": 17596
+      },
+      "test_loss": 0.2728081965446472,
+      "test_accuracy": 0.9775,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          97,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          99,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          99,
+          1
+        ],
+        [
+          0,
+          0,
+          4,
+          96
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "twin",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_twin_seed0_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17616,
+        "trainable_params": 17616,
+        "quantum_params": 0,
+        "classical_params": 17616
+      },
+      "test_loss": 0.15470655471086503,
+      "test_accuracy": 0.965,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          98,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          4,
+          2,
+          94,
+          0
+        ],
+        [
+          0,
+          1,
+          5,
+          94
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "twin",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_twin_seed1_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17616,
+        "trainable_params": 17616,
+        "quantum_params": 0,
+        "classical_params": 17616
+      },
+      "test_loss": 0.11354628875851631,
+      "test_accuracy": 0.9825,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          99,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          98,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          97,
+          3
+        ],
+        [
+          0,
+          0,
+          1,
+          99
+        ]
+      ]
+    },
+    {
+      "task": "fourclass",
+      "model": "twin",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_twin_seed2_nodropout.pt",
+      "checkpoint_epoch_asserted": 12,
+      "param_summary": {
+        "total_params": 17616,
+        "trainable_params": 17616,
+        "quantum_params": 0,
+        "classical_params": 17616
+      },
+      "test_loss": 0.19513750314712525,
+      "test_accuracy": 0.9775,
+      "test_count": 400,
+      "confusion_matrix": [
+        [
+          98,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          98,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          1,
+          1,
+          3,
+          95
+        ]
+      ]
+    }
+  ],
+  "summaries": {
+    "binary": {
+      "hybrid": {
+        "test_accuracy": {
+          "mean": 1.0,
+          "std_sample_ddof1": 0.0,
+          "n": 3
+        },
+        "test_loss": {
+          "mean": 0.08923729275663694,
+          "std_sample_ddof1": 0.03097362153055647,
+          "n": 3
+        },
+        "per_seed": [
+          {
+            "seed": 0,
+            "test_accuracy": 1.0,
+            "test_loss": 0.05732221767306328
+          },
+          {
+            "seed": 1,
+            "test_accuracy": 1.0,
+            "test_loss": 0.11917468070983887
+          },
+          {
+            "seed": 2,
+            "test_accuracy": 1.0,
+            "test_loss": 0.09121497988700866
+          }
+        ],
+        "param_summary": {
+          "total_params": 17458,
+          "trainable_params": 17458,
+          "quantum_params": 6,
+          "classical_params": 17452
+        }
+      },
+      "twin": {
+        "test_accuracy": {
+          "mean": 0.9983333333333334,
+          "std_sample_ddof1": 0.0028867513459481316,
+          "n": 3
+        },
+        "test_loss": {
+          "mean": 0.09924094597498574,
+          "std_sample_ddof1": 0.013612288447874885,
+          "n": 3
+        },
+        "per_seed": [
+          {
+            "seed": 0,
+            "test_accuracy": 1.0,
+            "test_loss": 0.10413991540670395
+          },
+          {
+            "seed": 1,
+            "test_accuracy": 1.0,
+            "test_loss": 0.08385722488164901
+          },
+          {
+            "seed": 2,
+            "test_accuracy": 0.995,
+            "test_loss": 0.10972569763660431
+          }
+        ],
+        "param_summary": {
+          "total_params": 17458,
+          "trainable_params": 17458,
+          "quantum_params": 0,
+          "classical_params": 17458
+        }
+      },
+      "paired_hybrid_minus_twin": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "hybrid_minus_twin_accuracy": 0.0,
+            "hybrid_minus_twin_loss": -0.04681769773364067
+          },
+          {
+            "seed": 1,
+            "hybrid_minus_twin_accuracy": 0.0,
+            "hybrid_minus_twin_loss": 0.03531745582818986
+          },
+          {
+            "seed": 2,
+            "hybrid_minus_twin_accuracy": 0.0050000000000000044,
+            "hybrid_minus_twin_loss": -0.018510717749595645
+          }
+        ],
+        "accuracy_diff": {
+          "mean": 0.001666666666666668,
+          "std_sample_ddof1": 0.0028867513459481316,
+          "n": 3
+        },
+        "loss_diff": {
+          "mean": -0.010003653218348818,
+          "std_sample_ddof1": 0.04172317668707009,
+          "n": 3
+        }
+      }
+    },
+    "fourclass": {
+      "hybrid": {
+        "test_accuracy": {
+          "mean": 0.9658333333333333,
+          "std_sample_ddof1": 0.029297326385411604,
+          "n": 3
+        },
+        "test_loss": {
+          "mean": 0.27922516385714213,
+          "std_sample_ddof1": 0.08782001716394469,
+          "n": 3
+        },
+        "per_seed": [
+          {
+            "seed": 0,
+            "test_accuracy": 0.9325,
+            "test_loss": 0.3700776565074921
+          },
+          {
+            "seed": 1,
+            "test_accuracy": 0.9875,
+            "test_loss": 0.1947896385192871
+          },
+          {
+            "seed": 2,
+            "test_accuracy": 0.9775,
+            "test_loss": 0.2728081965446472
+          }
+        ],
+        "param_summary": {
+          "total_params": 17608,
+          "trainable_params": 17608,
+          "quantum_params": 12,
+          "classical_params": 17596
+        }
+      },
+      "twin": {
+        "test_accuracy": {
+          "mean": 0.975,
+          "std_sample_ddof1": 0.009013878188660012,
+          "n": 3
+        },
+        "test_loss": {
+          "mean": 0.15446344887216887,
+          "std_sample_ddof1": 0.04079615045183298,
+          "n": 3
+        },
+        "per_seed": [
+          {
+            "seed": 0,
+            "test_accuracy": 0.965,
+            "test_loss": 0.15470655471086503
+          },
+          {
+            "seed": 1,
+            "test_accuracy": 0.9825,
+            "test_loss": 0.11354628875851631
+          },
+          {
+            "seed": 2,
+            "test_accuracy": 0.9775,
+            "test_loss": 0.19513750314712525
+          }
+        ],
+        "param_summary": {
+          "total_params": 17616,
+          "trainable_params": 17616,
+          "quantum_params": 0,
+          "classical_params": 17616
+        }
+      },
+      "paired_hybrid_minus_twin": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "hybrid_minus_twin_accuracy": -0.03249999999999997,
+            "hybrid_minus_twin_loss": 0.21537110179662705
+          },
+          {
+            "seed": 1,
+            "hybrid_minus_twin_accuracy": 0.0050000000000000044,
+            "hybrid_minus_twin_loss": 0.08124334976077079
+          },
+          {
+            "seed": 2,
+            "hybrid_minus_twin_accuracy": 0.0,
+            "hybrid_minus_twin_loss": 0.07767069339752197
+          }
+        ],
+        "accuracy_diff": {
+          "mean": -0.009166666666666656,
+          "std_sample_ddof1": 0.02036131953811768,
+          "n": 3
+        },
+        "loss_diff": {
+          "mean": 0.12476171498497328,
+          "std_sample_ddof1": 0.07849036056841878,
+          "n": 3
+        }
+      }
+    }
+  }
+}
