@@ -189,7 +189,8 @@ def run_phase2(args: argparse.Namespace) -> dict:
     data_config = loaders["config"]
 
     set_seeds(args.seed)
-    model = HybridMNISTClassifier(n_qubits=2, qnn_seed=args.seed).to(device)
+    dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+    model = HybridMNISTClassifier(n_qubits=2, qnn_seed=args.seed, dropout_p=dropout_p).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 
@@ -336,7 +337,8 @@ def run_binary_weight_save_check(args: argparse.Namespace) -> dict:
         loaders = get_mnist_loaders(digits=(0, 1), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
         train_loader, val_loader, test_loader = loaders["train"], loaders["val"], loaders["test"]
         set_seeds(seed)
-        backbone = CNNBackbone(n_features=2)
+        dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+        backbone = CNNBackbone(n_features=2, dropout_p=dropout_p)
         set_seeds(seed)
         model = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
         # train
@@ -370,7 +372,8 @@ def run_phase4(args: argparse.Namespace) -> dict:
     print("=== Phase 4 quick run ===")
     quick_loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=64, n_val=16, n_test=32, batch_size=8, seed=0, quick=False)
     set_seeds(0)
-    qb = CNNBackbone(n_features=4)
+    dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+    qb = CNNBackbone(n_features=4, dropout_p=dropout_p)
     set_seeds(0)
     qh = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(qb)).to(device)
     set_seeds(0)
@@ -403,7 +406,8 @@ def run_phase4(args: argparse.Namespace) -> dict:
     print(f"index sizes: train={len(train_set)} val={len(val_set)} test={len(test_set)} overlap(train,val)=0")
 
     set_seeds(0)
-    backbone_probe = CNNBackbone(n_features=4)
+    dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+    backbone_probe = CNNBackbone(n_features=4, dropout_p=dropout_p)
     set_seeds(0)
     probe_model = HybridMNISTClassifier(n_qubits=4, qnn_seed=0, backbone=copy.deepcopy(backbone_probe)).to(device)
     crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(probe_model.parameters(), lr=args.lr)
@@ -459,7 +463,8 @@ def run_phase4(args: argparse.Namespace) -> dict:
         print(f"=== 4-class seed {seed} split check: train={len(loaders['train_indices'])} val={len(loaders['val_indices'])} test={len(loaders['test_indices'])} train/val overlap=0 test_from_train_split={loaders['test_source_train_split']} ===")
 
         set_seeds(seed)
-        backbone = CNNBackbone(n_features=4)
+        dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+        backbone = CNNBackbone(n_features=4, dropout_p=dropout_p)
         set_seeds(seed)
         hybrid = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
         set_seeds(seed)
@@ -486,7 +491,8 @@ def run_phase4(args: argparse.Namespace) -> dict:
             set_seeds(seed)
             loaders = get_mnist_loaders(digits=(0,1), n_train=500, n_val=100, n_test=200, batch_size=16, seed=seed, quick=False)
             set_seeds(seed)
-            backbone = CNNBackbone(n_features=2)
+            dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+            backbone = CNNBackbone(n_features=2, dropout_p=dropout_p)
             set_seeds(seed)
             twin = ClassicalTwinCNN(n_features=2, backbone=copy.deepcopy(backbone)).to(device)
             crit = nn.CrossEntropyLoss(); opt = torch.optim.Adam(twin.parameters(), lr=args.lr)
@@ -514,7 +520,8 @@ def run_phase4(args: argparse.Namespace) -> dict:
     def load_and_cm(kind, seed=0):
         loaders = get_mnist_loaders(digits=(0,1,2,3), n_train=n_train, n_val=n_val, n_test=n_test, batch_size=batch_size, seed=seed, quick=False)
         set_seeds(seed)
-        backbone = CNNBackbone(n_features=4)
+        dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+        backbone = CNNBackbone(n_features=4, dropout_p=dropout_p)
         if kind == 'hybrid':
             set_seeds(seed)
             model = HybridMNISTClassifier(n_qubits=4, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)
@@ -617,11 +624,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lr", type=float, default=0.002)
     p.add_argument("--phase", choices=["phase2", "phase3", "phase4"], default="phase2")
+    p.add_argument(
+        "--no-dropout",
+        action="store_true",
+        help="Documented ablation: remove Dropout2d from BOTH hybrid and twin (p=0 -> Identity). "
+             "Default is spec-faithful Dropout2d(p=0.5). Does not overwrite spec-faithful result files.",
+    )
     return p
 
 
 def main() -> None:
     args = build_arg_parser().parse_args()
+    args.dropout_p = 0.0 if args.no_dropout else 0.5
+    print(f'dropout_variant={"no_dropout" if args.no_dropout else "spec_dropout_p0.5"} dropout_p={args.dropout_p}')
     if args.phase == "phase2":
         run_phase2(args)
     elif args.phase == "phase3":
@@ -793,7 +808,8 @@ def run_phase3(args: argparse.Namespace) -> dict:
         data_config = loaders["config"]
 
         set_seeds(seed)
-        backbone = CNNBackbone(n_features=2)
+        dropout_p = 0.0 if getattr(args, 'no_dropout', False) else 0.5
+        backbone = CNNBackbone(n_features=2, dropout_p=dropout_p)
         # build both models from identical backbone weights
         set_seeds(seed)
         hybrid = HybridMNISTClassifier(n_qubits=2, qnn_seed=seed, backbone=copy.deepcopy(backbone)).to(device)

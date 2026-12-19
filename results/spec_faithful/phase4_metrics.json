@@ -1,0 +1,415 @@
+{
+  "phase": "phase4_four_class_extension",
+  "config": {
+    "seeds": [
+      0,
+      1
+    ],
+    "epochs": 2,
+    "n_train_pool": 64,
+    "n_train": 48,
+    "n_val": 16,
+    "n_test": 32,
+    "batch_size": 8,
+    "lr": 0.002,
+    "quick": true,
+    "device": "cpu",
+    "digits": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "note": "Per seed hybrid/twin share same split and identical initial CNN backbone; binary weights re-saved/checked as requested."
+  },
+  "probe_one_epoch_seconds": 141.73887930000092,
+  "estimated_hybrid_only_12ep_3seeds_minutes": 85.04332758000055,
+  "binary_weight_save_check": {
+    "note": "skipped in --quick mode"
+  },
+  "binary_twin_weight_save_check": {
+    "note": "skipped in --quick mode"
+  },
+  "runs": {
+    "hybrid": [
+      {
+        "model": "hybrid4",
+        "seed": 0,
+        "param_summary": {
+          "total_params": 17608,
+          "trainable_params": 17608,
+          "quantum_params": 12,
+          "classical_params": 17596
+        },
+        "history": {
+          "train_loss": [
+            1.400241732597351,
+            1.396578073501587
+          ],
+          "train_accuracy": [
+            0.25,
+            0.25
+          ],
+          "val_loss": [
+            1.3981596231460571,
+            1.3979040384292603
+          ],
+          "val_accuracy": [
+            0.25,
+            0.25
+          ],
+          "epoch_seconds": [
+            8.791206099998817,
+            8.865684099999271
+          ],
+          "grad_norm_avg_per_epoch": [
+            0.08216109871864319,
+            0.08074058095614116
+          ],
+          "grad_norm_name": "qnn.weight",
+          "grad_check_first_batch": {
+            "exists": true,
+            "finite": true,
+            "nonzero": true,
+            "l2_norm": 0.03834017366170883,
+            "max_abs": 0.012460637837648392
+          }
+        },
+        "final_test": {
+          "loss": 1.3958942592144012,
+          "accuracy": 0.25,
+          "count": 32
+        },
+        "wall_seconds": 17.992376899999726
+      },
+      {
+        "model": "hybrid4",
+        "seed": 1,
+        "param_summary": {
+          "total_params": 17608,
+          "trainable_params": 17608,
+          "quantum_params": 12,
+          "classical_params": 17596
+        },
+        "history": {
+          "train_loss": [
+            1.422564963499705,
+            1.4188032348950703
+          ],
+          "train_accuracy": [
+            0.25,
+            0.25
+          ],
+          "val_loss": [
+            1.4251266121864319,
+            1.4226738810539246
+          ],
+          "val_accuracy": [
+            0.25,
+            0.25
+          ],
+          "epoch_seconds": [
+            8.850431699998808,
+            8.782220700000835
+          ],
+          "grad_norm_avg_per_epoch": [
+            0.09508194401860237,
+            0.09873186983168125
+          ],
+          "grad_norm_name": "qnn.weight",
+          "grad_check_first_batch": {
+            "exists": true,
+            "finite": true,
+            "nonzero": true,
+            "l2_norm": 0.07622278481721878,
+            "max_abs": 0.020359575748443604
+          }
+        },
+        "final_test": {
+          "loss": 1.4166072309017181,
+          "accuracy": 0.25,
+          "count": 32
+        },
+        "wall_seconds": 17.88014039999871
+      }
+    ],
+    "twin": [
+      {
+        "model": "twin4",
+        "seed": 0,
+        "param_summary": {
+          "total_params": 17616,
+          "trainable_params": 17616,
+          "quantum_params": 0,
+          "classical_params": 17616
+        },
+        "history": {
+          "train_loss": [
+            1.4908820788065593,
+            1.441451648871104
+          ],
+          "train_accuracy": [
+            0.25,
+            0.25
+          ],
+          "val_loss": [
+            1.4678425192832947,
+            1.426984429359436
+          ],
+          "val_accuracy": [
+            0.25,
+            0.25
+          ],
+          "epoch_seconds": [
+            0.03013930000088294,
+            0.0194697000006272
+          ],
+          "grad_norm_avg_per_epoch": [
+            0.06464499576638143,
+            0.14298657265802225
+          ],
+          "grad_norm_name": "twin_hidden.weight",
+          "grad_check_first_batch": {
+            "exists": true,
+            "finite": true,
+            "nonzero": true,
+            "l2_norm": 0.030582822859287262,
+            "max_abs": 0.014376948587596416
+          }
+        },
+        "final_test": {
+          "loss": 1.4275007545948029,
+          "accuracy": 0.25,
+          "count": 32
+        },
+        "wall_seconds": 0.05315860000155226
+      },
+      {
+        "model": "twin4",
+        "seed": 1,
+        "param_summary": {
+          "total_params": 17616,
+          "trainable_params": 17616,
+          "quantum_params": 0,
+          "classical_params": 17616
+        },
+        "history": {
+          "train_loss": [
+            1.4429088234901428,
+            1.3959589997927349
+          ],
+          "train_accuracy": [
+            0.25,
+            0.2708333333333333
+          ],
+          "val_loss": [
+            1.3995707035064697,
+            1.3695554733276367
+          ],
+          "val_accuracy": [
+            0.25,
+            0.25
+          ],
+          "epoch_seconds": [
+            0.030048200000237557,
+            0.019337300000188407
+          ],
+          "grad_norm_avg_per_epoch": [
+            0.14779432117938995,
+            0.22504465778668722
+          ],
+          "grad_norm_name": "twin_hidden.weight",
+          "grad_check_first_batch": {
+            "exists": true,
+            "finite": true,
+            "nonzero": true,
+            "l2_norm": 0.10478027909994125,
+            "max_abs": 0.040043555200099945
+          }
+        },
+        "final_test": {
+          "loss": 1.3705894649028778,
+          "accuracy": 0.25,
+          "count": 32
+        },
+        "wall_seconds": 0.05289639999864448
+      }
+    ]
+  },
+  "per_seed_table": [
+    {
+      "seed": 0,
+      "hybrid_test_acc": 0.25,
+      "twin_test_acc": 0.25,
+      "hybrid_final_train_loss": 1.396578073501587,
+      "twin_final_train_loss": 1.441451648871104,
+      "hybrid_wall_s": 17.992376899999726,
+      "twin_wall_s": 0.05315860000155226
+    },
+    {
+      "seed": 1,
+      "hybrid_test_acc": 0.25,
+      "twin_test_acc": 0.25,
+      "hybrid_final_train_loss": 1.4188032348950703,
+      "twin_final_train_loss": 1.3959589997927349,
+      "hybrid_wall_s": 17.88014039999871,
+      "twin_wall_s": 0.05289639999864448
+    }
+  ],
+  "summary_mean_std_ddof1": {
+    "hybrid": {
+      "final_test_accuracy": {
+        "mean": 0.25,
+        "std_sample_ddof1": 0.0,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          0.25,
+          0.25
+        ]
+      },
+      "final_train_loss": {
+        "mean": 1.4076906541983285,
+        "std_sample_ddof1": 0.015715562334297575,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          1.396578073501587,
+          1.4188032348950703
+        ]
+      },
+      "final_val_loss": {
+        "mean": 1.4102889597415924,
+        "std_sample_ddof1": 0.017514923688823722,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          1.3979040384292603,
+          1.4226738810539246
+        ]
+      },
+      "wall_seconds": {
+        "mean": 17.936258649999218,
+        "std_sample_ddof1": 0.07936319024736356,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          17.992376899999726,
+          17.88014039999871
+        ]
+      }
+    },
+    "twin": {
+      "final_test_accuracy": {
+        "mean": 0.25,
+        "std_sample_ddof1": 0.0,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          0.25,
+          0.25
+        ]
+      },
+      "final_train_loss": {
+        "mean": 1.4187053243319194,
+        "std_sample_ddof1": 0.03216816065745476,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          1.441451648871104,
+          1.3959589997927349
+        ]
+      },
+      "final_val_loss": {
+        "mean": 1.3982699513435364,
+        "std_sample_ddof1": 0.04060840424654938,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          1.426984429359436,
+          1.3695554733276367
+        ]
+      },
+      "wall_seconds": {
+        "mean": 0.05302750000009837,
+        "std_sample_ddof1": 0.00018540340008322043,
+        "n": 2,
+        "label": "n=2 seeds, sample std",
+        "values": [
+          0.05315860000155226,
+          0.05289639999864448
+        ]
+      }
+    }
+  },
+  "gradient_norm_summary": {
+    "hybrid": {
+      "grad_name": "qnn.weight",
+      "epoch_1_mean": 0.08862152136862278,
+      "epoch_last_mean": 0.08973622539391121,
+      "min_over_all_epochs_and_seeds": 0.08074058095614116,
+      "max_over_all_epochs_and_seeds": 0.09873186983168125
+    },
+    "twin": {
+      "grad_name": "twin_hidden.weight",
+      "epoch_1_mean": 0.1062196584728857,
+      "epoch_last_mean": 0.18401561522235474,
+      "min_over_all_epochs_and_seeds": 0.06464499576638143,
+      "max_over_all_epochs_and_seeds": 0.22504465778668722
+    }
+  },
+  "confusion_matrices_seed0": {
+    "hybrid": [
+      [
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "twin": [
+      [
+        0,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        8,
+        0
+      ]
+    ]
+  }
+}

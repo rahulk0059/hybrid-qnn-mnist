@@ -10,12 +10,13 @@ from quantum_layer import build_torch_connector
 
 
 class CNNBackbone(nn.Module):
-    def __init__(self, n_features: int = 2) -> None:
+    def __init__(self, n_features: int = 2, dropout_p: float = 0.5) -> None:
         super().__init__()
+        self.dropout_p = float(dropout_p)
         self.conv1 = nn.Conv2d(1, 2, kernel_size=5)
         self.pool = nn.MaxPool2d(2)
         self.conv2 = nn.Conv2d(2, 16, kernel_size=5)
-        self.dropout = nn.Dropout2d()
+        self.dropout = nn.Dropout2d(p=self.dropout_p) if self.dropout_p > 0 else nn.Identity()
         self.fc1 = nn.Linear(16 * 4 * 4, 64)
         self.fc2 = nn.Linear(64, n_features)
 
@@ -46,12 +47,18 @@ def assert_backbones_equal(model_a: nn.Module, model_b: nn.Module) -> None:
 
 
 class HybridMNISTClassifier(nn.Module):
-    def __init__(self, n_qubits: int = 2, qnn_seed: int = 0, backbone: CNNBackbone | None = None) -> None:
+    def __init__(
+        self,
+        n_qubits: int = 2,
+        qnn_seed: int = 0,
+        backbone: CNNBackbone | None = None,
+        dropout_p: float = 0.5,
+    ) -> None:
         super().__init__()
         if n_qubits not in (2, 4):
             raise ValueError("n_qubits must be 2 (binary) or 4 (four-class)")
         self.n_qubits = n_qubits
-        self.backbone = backbone if backbone is not None else CNNBackbone(n_features=n_qubits)
+        self.backbone = backbone if backbone is not None else CNNBackbone(n_features=n_qubits, dropout_p=dropout_p)
 
         self.qnn = build_torch_connector(
             n_qubits=n_qubits,
@@ -75,12 +82,12 @@ class HybridMNISTClassifier(nn.Module):
 
 
 class ClassicalTwinCNN(nn.Module):
-    def __init__(self, n_features: int = 2, backbone: CNNBackbone | None = None) -> None:
+    def __init__(self, n_features: int = 2, backbone: CNNBackbone | None = None, dropout_p: float = 0.5) -> None:
         super().__init__()
         if n_features not in (2, 4):
             raise ValueError("n_features must be 2 (binary) or 4 (four-class)")
         self.n_features = n_features
-        self.backbone = backbone if backbone is not None else CNNBackbone(n_features=n_features)
+        self.backbone = backbone if backbone is not None else CNNBackbone(n_features=n_features, dropout_p=dropout_p)
         self.twin_hidden = nn.Linear(n_features, n_features)
         self.readout = nn.Linear(n_features, n_features)
 

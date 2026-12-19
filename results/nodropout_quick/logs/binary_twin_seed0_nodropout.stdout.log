@@ -1,0 +1,17 @@
+backbone equality check: PASS (8 tensors identical)
+{"type": "meta", "run_name": "binary_twin_seed0_nodropout", "task": "binary", "model": "twin", "seed": 0, "epochs": 12, "lr": 0.002, "batch_size": 8, "threads": 1, "dropout_p": 0.0, "variant": "no_dropout", "test_set_used": false, "data_config": {"digits": [0, 1], "n_train_total_pool": 64, "n_train": 48, "n_val": 16, "n_test": 32, "batch_size": 8, "seed": 0, "quick": false, "data_dir": "data", "label_map": {"0": 0, "1": 1}}, "param_summary": {"total_params": 17458, "trainable_params": 17458, "quantum_params": 0, "classical_params": 17458}}
+first-batch conv1 grad check: exists=True finite=True nonzero=True l2_norm=0.032042 max_abs=0.010594
+[binary_twin_seed0_nodropout] epoch=01/12 train_loss=0.6756 train_acc=0.7292 val_loss=0.6370 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.024278 time_s=0.02
+[binary_twin_seed0_nodropout] first_epoch_seconds=0.02 projected_total_seconds=0.26 projected_total_minutes=0.00
+[binary_twin_seed0_nodropout] epoch=02/12 train_loss=0.5962 train_acc=1.0000 val_loss=0.5449 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.081858 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=03/12 train_loss=0.5271 train_acc=1.0000 val_loss=0.5059 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.045581 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=04/12 train_loss=0.4983 train_acc=1.0000 val_loss=0.4864 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.015493 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=05/12 train_loss=0.4791 train_acc=1.0000 val_loss=0.4675 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.029531 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=06/12 train_loss=0.4597 train_acc=1.0000 val_loss=0.4485 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.046506 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=07/12 train_loss=0.4408 train_acc=1.0000 val_loss=0.4294 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.057674 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=08/12 train_loss=0.4216 train_acc=1.0000 val_loss=0.4106 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.061879 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=09/12 train_loss=0.4030 train_acc=1.0000 val_loss=0.3925 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.061786 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=10/12 train_loss=0.3853 train_acc=1.0000 val_loss=0.3752 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.058919 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=11/12 train_loss=0.3683 train_acc=1.0000 val_loss=0.3588 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.054618 time_s=0.02
+[binary_twin_seed0_nodropout] epoch=12/12 train_loss=0.3524 train_acc=1.0000 val_loss=0.3434 val_acc=1.0000 grad_norm_avg(twin_hidden.weight)=0.049927 time_s=0.03
+{"type": "done", "run_name": "binary_twin_seed0_nodropout", "wall_seconds": 0.25026670000806917, "summary_path": "results\\nodropout_quick\\binary_twin_seed0_nodropout_summary.json"}
