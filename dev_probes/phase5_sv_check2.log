@@ -1,0 +1,4 @@
+{"task": "binary", "seed": 0, "transpiled": false, "accuracy": 1.0, "loss": 0.05723236560821533, "final_test_accuracy": 1.0, "final_test_loss": 0.05732221767306328, "accuracy_matches_exactly": true, "loss_diff": -8.985206484794783e-05}
+{"task": "binary", "seed": 0, "transpiled": true, "accuracy": 1.0, "loss": 0.05754424050450325, "final_test_accuracy": 1.0, "final_test_loss": 0.05732221767306328, "accuracy_matches_exactly": true, "loss_diff": 0.00022202283143996776}
+{"task": "fourclass", "seed": 0, "transpiled": false, "accuracy": 0.9325, "loss": 0.3686559045314789, "final_test_accuracy": 0.9325, "final_test_loss": 0.3700776565074921, "accuracy_matches_exactly": true, "loss_diff": -0.0014217519760131858}
+{"task": "fourclass", "seed": 0, "transpiled": true, "accuracy": 0.935, "loss": 0.37045925974845884, "final_test_accuracy": 0.9325, "final_test_loss": 0.3700776565074921, "accuracy_matches_exactly": false, "loss_diff": 0.0003816032409667547}

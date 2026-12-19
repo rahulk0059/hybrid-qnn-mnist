@@ -1,0 +1,352 @@
+{
+  "note": "Descriptive check only (no training, no decision). Validation data, final hybrid epoch-12 checkpoints, exact StatevectorEstimator on transpiled circuit. Angles are bottleneck features after pi*tanh.",
+  "transpile_settings": {
+    "basis_gates": [
+      "rz",
+      "sx",
+      "x",
+      "cx"
+    ],
+    "optimization_level": 1,
+    "seed_transpiler": 0
+  },
+  "source_final_test": "results/final_test.json",
+  "runs": [
+    {
+      "task": "binary",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed0_nodropout.pt",
+      "n_validation_samples": 100,
+      "n_qubits": 2,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.11103058606386185,
+            "std": 0.1119232103228569,
+            "max_abs": 0.1802610158920288,
+            "min": -0.1802610158920288,
+            "max": 0.07227889448404312
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 0.12512560188770294,
+            "std": 0.1260986179113388,
+            "max_abs": 0.20859937369823456,
+            "min": -0.20859937369823456,
+            "max": 0.09206265956163406
+          }
+        ],
+        "overall_mean_abs": 0.11807809770107269,
+        "overall_std": 0.11893554031848907,
+        "overall_max_abs": 0.20859937369823456
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.7843801706983379,
+          0.7715606935474822
+        ],
+        "per_qubit_mean": [
+          0.0028498178575666645,
+          0.04239055333955198
+        ],
+        "per_qubit_std": [
+          0.7884360260701763,
+          0.7755427575187029
+        ],
+        "overall_mean_abs": 0.7779704321229101
+      }
+    },
+    {
+      "task": "binary",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed1_nodropout.pt",
+      "n_validation_samples": 100,
+      "n_qubits": 2,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.5406191349029541,
+            "std": 0.04993969574570656,
+            "max_abs": 0.6370381116867065,
+            "min": 0.4288906157016754,
+            "max": 0.6370381116867065
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 1.4175993204116821,
+            "std": 0.22871553897857666,
+            "max_abs": 1.7079650163650513,
+            "min": -1.7079650163650513,
+            "max": -1.1162238121032715
+          }
+        ],
+        "overall_mean_abs": 0.9791093468666077,
+        "overall_std": 0.9953577518463135,
+        "overall_max_abs": 1.7079650163650513
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.8758776882210134,
+          0.3046701756635077
+        ],
+        "per_qubit_mean": [
+          -0.006510624696350395,
+          -0.0019160526785592352
+        ],
+        "per_qubit_std": [
+          0.8805814250675866,
+          0.3068828622728197
+        ],
+        "overall_mean_abs": 0.5902739319422604
+      }
+    },
+    {
+      "task": "binary",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/binary_hybrid_seed2_nodropout.pt",
+      "n_validation_samples": 100,
+      "n_qubits": 2,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.1244102492928505,
+            "std": 0.12547187507152557,
+            "max_abs": 0.1869492530822754,
+            "min": -0.1869492530822754,
+            "max": 0.10118873417377472
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 0.12004458159208298,
+            "std": 0.12097721546888351,
+            "max_abs": 0.20563863217830658,
+            "min": -0.20563863217830658,
+            "max": 0.0793982669711113
+          }
+        ],
+        "overall_mean_abs": 0.12222742289304733,
+        "overall_std": 0.1229359358549118,
+        "overall_max_abs": 0.20563863217830658
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.9079325292522666,
+          0.9018275421653926
+        ],
+        "per_qubit_mean": [
+          0.032877942324192826,
+          -0.026542895620733833
+        ],
+        "per_qubit_std": [
+          0.9125868090900594,
+          0.9064460089646407
+        ],
+        "overall_mean_abs": 0.9048800357088297
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 0,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed0_nodropout.pt",
+      "n_validation_samples": 200,
+      "n_qubits": 4,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.489361047744751,
+            "std": 0.19084060192108154,
+            "max_abs": 0.9785574078559875,
+            "min": 0.2294018268585205,
+            "max": 0.9785574078559875
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 0.8294284343719482,
+            "std": 0.06386426836252213,
+            "max_abs": 0.996073305606842,
+            "min": 0.7377093434333801,
+            "max": 0.996073305606842
+          },
+          {
+            "feature_index": 2,
+            "mean_abs": 0.29251599311828613,
+            "std": 0.16716375946998596,
+            "max_abs": 0.650037407875061,
+            "min": -0.650037407875061,
+            "max": -0.06290779262781143
+          },
+          {
+            "feature_index": 3,
+            "mean_abs": 1.9566885232925415,
+            "std": 0.26979565620422363,
+            "max_abs": 2.392402410507202,
+            "min": 1.46028733253479,
+            "max": 2.392402410507202
+          }
+        ],
+        "overall_mean_abs": 0.8919984698295593,
+        "overall_std": 0.8308253884315491,
+        "overall_max_abs": 2.392402410507202
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.6144550531326489,
+          0.386534447173417,
+          0.3187027531014823,
+          0.32335331740047735
+        ],
+        "per_qubit_mean": [
+          0.10982233984128681,
+          -0.01890666656027609,
+          -0.015194808678241991,
+          -0.19640444309836128
+        ],
+        "per_qubit_std": [
+          0.6475064671403871,
+          0.41844597392763516,
+          0.3533896282660073,
+          0.31018916310612693
+        ],
+        "overall_mean_abs": 0.4107613927020062
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 1,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed1_nodropout.pt",
+      "n_validation_samples": 200,
+      "n_qubits": 4,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.24885742366313934,
+            "std": 0.11507865786552429,
+            "max_abs": 0.46524348855018616,
+            "min": 0.048064954578876495,
+            "max": 0.46524348855018616
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 0.13777828216552734,
+            "std": 0.12735572457313538,
+            "max_abs": 0.30121198296546936,
+            "min": -0.10000646114349365,
+            "max": 0.30121198296546936
+          },
+          {
+            "feature_index": 2,
+            "mean_abs": 0.4029879868030548,
+            "std": 0.0366785041987896,
+            "max_abs": 0.479471892118454,
+            "min": -0.479471892118454,
+            "max": -0.34675323963165283
+          },
+          {
+            "feature_index": 3,
+            "mean_abs": 0.2820712625980377,
+            "std": 0.1513400375843048,
+            "max_abs": 0.4343298077583313,
+            "min": -0.4343298077583313,
+            "max": 0.014118164777755737
+          }
+        ],
+        "overall_mean_abs": 0.2679237425327301,
+        "overall_std": 0.29319438338279724,
+        "overall_max_abs": 0.479471892118454
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.3569364832847344,
+          0.4909366935781296,
+          0.445191564872286,
+          0.41062057348368514
+        ],
+        "per_qubit_mean": [
+          0.069106743584963,
+          -0.04159783234388406,
+          0.12519941074149318,
+          0.07115071345909456
+        ],
+        "per_qubit_std": [
+          0.4342834071666876,
+          0.5049560692720199,
+          0.48037526891982046,
+          0.4284591993668267
+        ],
+        "overall_mean_abs": 0.42592132880470873
+      }
+    },
+    {
+      "task": "fourclass",
+      "seed": 2,
+      "checkpoint": "results/nodropout/checkpoints/fourclass_hybrid_seed2_nodropout.pt",
+      "n_validation_samples": 200,
+      "n_qubits": 4,
+      "angle_after_pi_tanh": {
+        "per_feature": [
+          {
+            "feature_index": 0,
+            "mean_abs": 0.28867098689079285,
+            "std": 0.10183638334274292,
+            "max_abs": 0.5391437411308289,
+            "min": -0.5391437411308289,
+            "max": -0.12782518565654755
+          },
+          {
+            "feature_index": 1,
+            "mean_abs": 0.08972937613725662,
+            "std": 0.10181212425231934,
+            "max_abs": 0.21136657893657684,
+            "min": -0.21136657893657684,
+            "max": 0.18440274894237518
+          },
+          {
+            "feature_index": 2,
+            "mean_abs": 0.7139489650726318,
+            "std": 0.19182345271110535,
+            "max_abs": 1.0314887762069702,
+            "min": -1.0314887762069702,
+            "max": -0.3886910378932953
+          },
+          {
+            "feature_index": 3,
+            "mean_abs": 0.10536810010671616,
+            "std": 0.09306763857603073,
+            "max_abs": 0.20211370289325714,
+            "min": -0.20211370289325714,
+            "max": 0.13396766781806946
+          }
+        ],
+        "overall_mean_abs": 0.29942935705184937,
+        "overall_std": 0.29713985323905945,
+        "overall_max_abs": 1.0314887762069702
+      },
+      "expectation_z": {
+        "per_qubit_mean_abs": [
+          0.47734917306573815,
+          0.4567303854350111,
+          0.3635098764664821,
+          0.4807398281284708
+        ],
+        "per_qubit_mean": [
+          0.02849773611315788,
+          0.035344481017546434,
+          0.1432718336099866,
+          -0.21235033557226715
+        ],
+        "per_qubit_std": [
+          0.603429481521375,
+          0.5255667941020368,
+          0.3554851061698401,
+          0.4722450152169832
+        ],
+        "overall_mean_abs": 0.44458231577392565
+      }
+    }
+  ]
+}

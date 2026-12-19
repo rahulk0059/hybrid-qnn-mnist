@@ -1,0 +1,38 @@
+=== TRANSPILATION / GATE COUNTS ===
+binary_2q {"n_qubits": 2, "original_ops": {"ZZFeatureMap": 1, "RealAmplitudes": 1}, "original_2q": 2, "transpiled_ops": {"rz": 19, "sx": 14, "cx": 4}, "transpiled_2q_cx": 4, "transpiled_depth": 21, "basis_gates": ["rz", "sx", "x", "cx"]}
+fourclass_4q {"n_qubits": 4, "original_ops": {"ZZFeatureMap": 1, "RealAmplitudes": 1}, "original_2q": 2, "transpiled_ops": {"rz": 42, "sx": 28, "cx": 18}, "transpiled_2q_cx": 18, "transpiled_depth": 36, "basis_gates": ["rz", "sx", "x", "cx"]}
+
+=== NOISE PROBE (2q, observable ZI) ===
+ideal <ZI> = -0.9099697472959991
+noiseless_shots_1024 <ZI> = -0.9169921875
+noisy_shots_1024 <ZI> = -0.81103515625  (1.5% 2q depol on cx, 3% readout, shots=1024)
+shot_noise_std_estimate sqrt((1-<Z>^2)/shots) = 0.01295858257336045
+abs(noisy-ideal) = 0.09893459104599911
+diff/shot_std = 7.634676901267232
+CONFIRMED noisy differs from ideal by more than shot-noise std: True
+
+=== STATEVECTOR EXACT REPRO CHECK (seed 0, both tasks) ===
+{"task": "binary", "seed": 0, "condition": "statevector_exact_untranspiled", "accuracy": 1.0, "loss": 0.05705681845545769, "n": 200, "ref_accuracy": 1.0, "ref_loss": 0.05732221767306328, "accuracy_matches_exactly": true, "loss_diff": -0.00026539921760559276, "seconds": 0.3195796999934828}
+{"task": "fourclass", "seed": 0, "condition": "statevector_exact_untranspiled", "accuracy": 0.9325, "loss": 0.36880179405212404, "n": 400, "ref_accuracy": 0.9325, "ref_loss": 0.3700776565074921, "accuracy_matches_exactly": true, "loss_diff": -0.0012758624553680376, "seconds": 1.5876792999915779}
+
+=== TIMING: 1 batch of 16 test images (hybrid seed 0) ===
+{"task": "binary", "condition": "statevector_exact", "batch_n": 16, "batch_accuracy": 1.0, "seconds": 0.016066399999544956, "transpiled": false}
+{"task": "binary", "condition": "aer_noiseless_shots1024", "batch_n": 16, "batch_accuracy": 1.0, "seconds": 0.27186879998771474, "transpiled": true}
+{"task": "binary", "condition": "aer_noisy_shots1024", "batch_n": 16, "batch_accuracy": 1.0, "seconds": 0.19344820000696927, "transpiled": true}
+{"task": "fourclass", "condition": "statevector_exact", "batch_n": 16, "batch_accuracy": 0.9375, "seconds": 0.07200249999004882, "transpiled": false}
+{"task": "fourclass", "condition": "aer_noiseless_shots1024", "batch_n": 16, "batch_accuracy": 0.9375, "seconds": 0.5887982999993255, "transpiled": true}
+{"task": "fourclass", "condition": "aer_noisy_shots1024", "batch_n": 16, "batch_accuracy": 0.9375, "seconds": 0.4399325999984285, "transpiled": true}
+
+=== PROJECTIONS (all hybrid models/conditions) ===
+{"task": "binary", "condition": "statevector_exact", "n_test": 200, "n_model_seeds": 3, "seconds_per_batch16": 0.016066399999544956, "seconds_per_image": 0.0010041499999715597, "seconds_per_seed_testset": 0.20082999999431195, "seconds_all_3_seeds_1run": 0.6024899999829358, "minutes_all_3_seeds_1run": 0.010041499999715597}
+{"task": "binary", "condition": "aer_noiseless_shots1024", "n_test": 200, "n_model_seeds": 3, "seconds_per_batch16": 0.27186879998771474, "seconds_per_image": 0.01699179999923217, "seconds_per_seed_testset": 3.398359999846434, "seconds_all_3_seeds_1run": 10.195079999539303, "minutes_all_3_seeds_1run": 0.1699179999923217}
+{"task": "binary", "condition": "aer_noisy_shots1024", "n_test": 200, "n_model_seeds": 3, "seconds_per_batch16": 0.19344820000696927, "seconds_per_image": 0.01209051250043558, "seconds_per_seed_testset": 2.418102500087116, "seconds_all_3_seeds_1run": 7.254307500261348, "minutes_all_3_seeds_1run": 0.1209051250043558}
+{"task": "fourclass", "condition": "statevector_exact", "n_test": 400, "n_model_seeds": 3, "seconds_per_batch16": 0.07200249999004882, "seconds_per_image": 0.004500156249378051, "seconds_per_seed_testset": 1.8000624997512205, "seconds_all_3_seeds_1run": 5.400187499253661, "minutes_all_3_seeds_1run": 0.09000312498756102}
+{"task": "fourclass", "condition": "aer_noiseless_shots1024", "n_test": 400, "n_model_seeds": 3, "seconds_per_batch16": 0.5887982999993255, "seconds_per_image": 0.036799893749957846, "seconds_per_seed_testset": 14.719957499983138, "seconds_all_3_seeds_1run": 44.159872499949415, "minutes_all_3_seeds_1run": 0.7359978749991569}
+{"task": "fourclass", "condition": "aer_noisy_shots1024", "n_test": 400, "n_model_seeds": 3, "seconds_per_batch16": 0.4399325999984285, "seconds_per_image": 0.02749578749990178, "seconds_per_seed_testset": 10.998314999960712, "seconds_all_3_seeds_1run": 32.99494499988214, "minutes_all_3_seeds_1run": 0.5499157499980356}
+
+=== BUDGET / SHOT-SEED PROPOSAL (target 5) ===
+{"shot_seeds": 1, "binary_min": 0.3008646249963931, "fourclass_min": 1.3759167499847536, "combined_min": 1.6767813749811467, "combined_hours": 0.027946356249685778}
+{"shot_seeds": 2, "binary_min": 0.5916877499930706, "fourclass_min": 2.661830374981946, "combined_min": 3.2535181249750167, "combined_hours": 0.05422530208291695}
+{"shot_seeds": 3, "binary_min": 0.8825108749897481, "fourclass_min": 3.9477439999791386, "combined_min": 4.830254874968887, "combined_hours": 0.08050424791614812}
+{"shot_seeds": 5, "binary_min": 1.4641571249831031, "fourclass_min": 6.519571249973524, "combined_min": 7.983728374956627, "combined_hours": 0.13306213958261046}

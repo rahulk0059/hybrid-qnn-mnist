@@ -1,0 +1,103 @@
+=== TRANSPILATION / GATE COUNTS ===
+binary_2q {"n_qubits": 2, "original_ops": {"ZZFeatureMap": 1, "RealAmplitudes": 1}, "original_2q": 2, "transpiled_ops": {"rz": 19, "sx": 14, "cx": 4}, "transpiled_2q": 4, "transpiled_depth": 21, "basis_gates": ["rz", "sx", "x", "cx"], "note": "transpile to rz,sx,x,cx so rzz/ZZFeatureMap decomposes into cx gates targeted by noise model"}
+fourclass_4q {"n_qubits": 4, "original_ops": {"ZZFeatureMap": 1, "RealAmplitudes": 1}, "original_2q": 2, "transpiled_ops": {"rz": 42, "sx": 28, "cx": 18}, "transpiled_2q": 18, "transpiled_depth": 36, "basis_gates": ["rz", "sx", "x", "cx"], "note": "transpile to rz,sx,x,cx so rzz/ZZFeatureMap decomposes into cx gates targeted by noise model"}
+
+=== NOISE PROBE 2Q ===
+ideal <ZI> = -0.0016232996748701267
+noiseless shots=1024 <ZI> = -0.0016232996748700157
+noisy shots=1024 <ZI> = -0.0015280713165727322
+shot_noise_std_estimate (sqrt((1-<Z>^2)/shots)) = 0.031249958826506715
+abs(noisy-ideal) = 9.522835829739451e-05
+noisy_differs_by_more_than_shot_std = False
+ratio diff/shot_std = 0.0030473114805073054
+
+=== NOISE PROBE 4Q ===
+ideal <ZIII> = -0.0030312495362832537
+noiseless shots=1024 <ZIII> = -0.003031249536282969
+noisy shots=1024 <ZIII> = -0.0025864449168978704
+shot_noise_std_estimate = 0.03124985642976784
+abs(noisy-ideal) = 0.0004448046193853833
+noisy_differs_by_more_than_shot_std = False
+ratio diff/shot_std = 0.01423381321399203
+
+=== TIMING (1 batch of 16 test images, hybrid seed 0) ===
+{"task": "binary", "condition": "statevector", "batch_size": 16, "seconds": 0.018395500010228716, "n": 16, "accuracy": 1.0}
+Traceback (most recent call last):
+  File "C:\dev\hybrid-qnn-mnist\phase5_probe.py", line 263, in <module>
+    main()
+  File "C:\dev\hybrid-qnn-mnist\phase5_probe.py", line 217, in main
+    out = eval_model(model, batch_loader)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\phase5_probe.py", line 60, in eval_model
+    logits=model(x)
+           ^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1788, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1799, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\hybrid_net.py", line 79, in forward
+    x = self.qnn(x)
+        ^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1788, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1799, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_machine_learning\connectors\torch_connector.py", line 429, in forward
+    return _TorchNNFunction.apply(input_, self._weights, self._neural_network, self._sparse)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_machine_learning\connectors\torch_connector.py", line 166, in forward
+    result = neural_network.forward(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_machine_learning\neural_networks\neural_network.py", line 230, in forward
+    output_data = self._forward(input_, weights_)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_machine_learning\neural_networks\estimator_qnn.py", line 247, in _forward
+    results = [result.data.evs for result in job.result()]
+                                             ^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit\primitives\primitive_job.py", line 72, in result
+    self._result = self._future.result()
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\primitives\estimator_v2.py", line 110, in _run
+    return PrimitiveResult([self._run_pub(pub) for pub in pubs], metadata={"version": 2})
+                            ^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\primitives\estimator_v2.py", line 135, in _run_pub
+    ).result()
+      ^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\jobs\utils.py", line 51, in _wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\jobs\aerjob.py", line 102, in result
+    return self._future.result(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\rahul\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\backends\aerbackend.py", line 456, in _execute_circuits_job
+    aer_circuits, idx_maps = assemble_circuits(circuits)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\backends\aer_compiler.py", line 1084, in assemble_circuits
+    aer_circuits, idx_maps = zip(*[assemble_circuit(circuit) for circuit in circuits])
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\backends\aer_compiler.py", line 750, in assemble_circuit
+    num_of_aer_ops += _assemble_op(
+                      ^^^^^^^^^^^^^
+  File "C:\dev\hybrid-qnn-mnist\.venv\Lib\site-packages\qiskit_aer\backends\aer_compiler.py", line 1048, in _assemble_op
+    raise AerError(f"unknown instruction: {name}")
+qiskit_aer.aererror.AerError: 'unknown instruction: ZZFeatureMap'
