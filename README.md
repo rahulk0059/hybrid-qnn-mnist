@@ -242,6 +242,30 @@ Source: `results/circuit_regime.json`. Descriptive check only (no training, no d
 
 See the gradient tables in `results/summary_tables.md`: gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.
 
+## Circuit figures
+
+Generated from `quantum_layer.build_estimator_qnn` by `make_circuit_figures.py` (same circuit construction as the models). Transpiled with basis `[rz, sx, x, cx]`, `optimization_level=1`, `seed_transpiler=0`.
+
+![2-qubit circuit](results/figures/circuits/circuit_2qubit.png)
+
+Caption: 2-qubit ZZFeatureMap (reps=1) + RealAmplitudes (reps=2) circuit used by the models; input/weight parameters shown.
+
+![2-qubit transpiled circuit](results/figures/circuits/circuit_2qubit_transpiled.png)
+
+Caption: 2-qubit transpiled circuit (basis rz,sx,x,cx; optimization_level=1; seed_transpiler=0); cx count 4 (asserted by `make_circuit_figures.py` to match recorded value).
+
+![4-qubit circuit](results/figures/circuits/circuit_4qubit.png)
+
+Caption: 4-qubit ZZFeatureMap (reps=1) + RealAmplitudes (reps=2) circuit used by the models; input/weight parameters shown.
+
+![4-qubit transpiled circuit](results/figures/circuits/circuit_4qubit_transpiled.png)
+
+Caption: 4-qubit transpiled circuit (basis rz,sx,x,cx; optimization_level=1; seed_transpiler=0); cx count 18 (asserted by `make_circuit_figures.py` to match recorded value).
+
+![Illustrative probe counts](results/figures/circuits/probe_counts_illustrative.png)
+
+Caption: Illustrative, single probe circuit, not a reported result. Fixed-angle 2-qubit measurement counts: ideal statevector probability x 1024, noiseless shots (1024), and noisy shots (1.5% two-qubit depolarizing on cx, 3% readout).
+
 ## Known issues / honest notes
 
 - EstimatorQNN + transpiled-circuit mismatch (development-time diagnosis): outputs differed up to about 0.074 and predictions changed; the cause was not isolated. Phase 5 avoids that path with the split pipeline. Gate A: all 6 split-pipeline rows PASS with max loss absolute difference 2.27365e-08; Gate B: all 6 rows PASS with max logit absolute difference 8.43769e-15 and max prediction difference count 0; Gate C reported `diagnosis_error: too many values to unpack (expected 2)`. Source: `results/logs/phase5_gate.log` and `results/phase5_noisy.json`.
