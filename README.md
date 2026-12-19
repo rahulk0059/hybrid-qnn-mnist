@@ -120,7 +120,7 @@ Observed wall time per no-dropout run: binary/hybrid 162.892 +/- 2.347 s; binary
 
 `final_test_eval.py` refuses to overwrite `results/final_test.json`; the clean final test is recorded once and is never regenerated. `phase5_eval_split.py` writes only `results/phase5_noisy.json`. `phase6_circuit_regime.py` rewrites `results/circuit_regime.json` when run without `--help`; in this frozen repo use its `--help` check only unless deliberately regenerating that descriptive artifact.
 
-`main.py --quick` is "parser = argparse.ArgumentParser(description='Quick end-to-end sanity check (no final artifacts).')" with source help "parser.add_argument('--quick', action='store_true', help='Run 1-epoch binary hybrid smoke on tiny subset')". Source uses 'loaders = get_mnist_loaders(digits=(0, 1), n_train=64, n_val=16, n_test=16, batch_size=16, seed=0, quick=True)', 'model = HybridMNISTClassifier(n_qubits=2, qnn_seed=0, dropout_p=0.0).to(device)', and prints "'epochs': 1,"; it writes no final artifacts. Do not treat it as a two-epoch run.
+`main.py --quick` runs a 1-epoch binary hybrid smoke test on a tiny subset; it prints a status and writes no result files. Source: `main.py`.
 
 Regenerate derived documents from existing artifacts:
 
@@ -137,13 +137,13 @@ Regenerate derived documents from existing artifacts:
 - fourclass (digits 0-3): pool/train/val/test sizes 1000/800/200/400; evaluator sizes train/val/test 800/200/400. Sources: `results/nodropout/*_summary.json` and `results/final_test.json` `disjointness_checks`.
 - Validation was carved from the training pool: binary 400/100 (pool 500); fourclass 800/200 (pool 1000). Sources: `results/nodropout/*_summary.json`.
 - Seeds: [0, 1, 2]; shot seeds: [0, 1, 2, 3, 4]; epochs: 12; learning rate: 0.002; CPU threads: 4. Sources: `results/nodropout/*_summary.json`, `results/final_test.json`, and `results/phase5_noisy.json`.
-- Validation-guided decision: Primary variant is no-dropout (deviation from handbook Dropout2d p=0.5), selected on validation only. Test evaluated ONCE per model. Source: `results/final_test.json`.
+- Validation-guided decision: Primary variant is no-dropout (deviation from handbook Dropout2d p=0.5), selected on validation only. The final no-dropout checkpoints were evaluated once on the test set (results/final_test.json); see Test-set evaluation scope. Source: `results/final_test.json`.
 - Checkpoints: every final-test run has `checkpoint_epoch_asserted=12`; no best-epoch checkpoint selection is recorded. Source: `results/final_test.json` `runs`.
 - Phase 5: Phase 5 noisy inference on frozen epoch-12 no-dropout hybrid weights. Same test set as final_test.json. This file must never be used to choose or change anything. Source: `results/phase5_noisy.json`.
 
 ## Deviations and measured checks
 
-- Dropout deviation: Primary variant is no-dropout (deviation from handbook Dropout2d p=0.5), selected on validation only. Test evaluated ONCE per model. Source: `results/final_test.json`. Spec-faithful dropout results in `results/spec_faithful/` are a labelled sensitivity check, not the primary result.
+- Dropout deviation: Primary variant is no-dropout (deviation from handbook Dropout2d p=0.5), selected on validation only. The final no-dropout checkpoints were evaluated once on the test set (results/final_test.json); see Test-set evaluation scope. Source: `results/final_test.json`. Spec-faithful dropout results in `results/spec_faithful/` are a labelled sensitivity check, not the primary result.
 - Under spec-faithful dropout, the phase-4 diagnostic recorded the following validation measurements. Source: `results/phase4_diag_val_modes.json`.
 
 | Model | Mode | Validation accuracy | Validation loss |
@@ -184,7 +184,7 @@ See [`results/summary_tables.md`](results/summary_tables.md) for full generated 
 | binary (n_test=200) | 1.0000 +/- 0.0000 | 0.9983 +/- 0.0029 | 0.0017 +/- 0.0029 (no measurable difference) | 0.089237 +/- 0.030974 | 0.099241 +/- 0.013612 | -0.010004 +/- 0.041723 (no measurable difference) |
 | fourclass (n_test=400) | 0.9658 +/- 0.0293 | 0.9750 +/- 0.0090 | -0.0092 +/- 0.0204 (no measurable difference) | 0.279225 +/- 0.087820 | 0.154463 +/- 0.040796 | 0.124762 +/- 0.078490 (absolute mean difference >= seed std (diff=+0.1248, std=0.0785)) |
 
-Four-class loss detail: seed 0: hybrid 0.370078, twin 0.154707, seed 1: hybrid 0.194790, twin 0.113546, seed 2: hybrid 0.272808, twin 0.195138; hybrid mean 0.279225 +/- 0.087820, twin mean 0.154463 +/- 0.040796. Hybrid test loss is higher on every listed seed: True. With n=3 this is not conclusive and is not reported as `no measurable difference`. Source: `results/final_test.json`.
+Four-class loss detail: seed 0: hybrid 0.370078, twin 0.154707, seed 1: hybrid 0.194790, twin 0.113546, seed 2: hybrid 0.272808, twin 0.195138; hybrid mean 0.279225 +/- 0.087820, twin mean 0.154463 +/- 0.040796. Hybrid test loss is higher on every listed seed: yes. With n=3 this is not conclusive and is not reported as `no measurable difference`. Source: `results/final_test.json`.
 
 Four-class seed 0 confusion detail (single seed): hybrid total errors 27, true-3-as-2 15; twin total errors 14, true-3-as-2 5. Source: `results/final_test.json` `runs[].confusion_matrix`.
 
@@ -212,6 +212,8 @@ Pipeline: split: PyTorch backbone (eval,no_grad) -> pi*tanh angles -> direct qis
 
 Settings: shots=1024, shot seeds [0, 1, 2, 3, 4], transpile basis=['rz', 'sx', 'x', 'cx'] optimization level=1 seed_transpiler=0, depolarizing+readout with depolarizing p=0.015 on cx plus readout p=0.03.
 
+Across training seeds, the number of test images whose prediction differs from the exact prediction was (mean +/- sample std, n=3): binary: noisy 0.000 +/- 0.000 and shot-only 0.000 +/- 0.000; 4-class: noisy 1.467 +/- 1.206 and shot-only 0.533 +/- 0.611. Because flips go both ways (right-to-wrong and wrong-to-right), the net accuracy change is smaller than the number of differing predictions. Source: `results/phase5_noisy.json`.
+
 | Task | Exact acc | Shot-only acc | Noisy acc | Change (noisy minus exact), accuracy | Change (shot-only minus exact), accuracy | Change (noisy minus exact), loss | Change (shot-only minus exact), loss |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | binary | 1.0000 +/- 0.0000 | 1.0000 +/- 0.0000 | 1.0000 +/- 0.0000 | 0.000000 +/- 0.000000 | 0.000000 +/- 0.000000 | 0.025751 +/- 0.004583 | -0.000122 +/- 0.000102 |
@@ -238,7 +240,7 @@ Source: `results/circuit_regime.json`. Descriptive check only (no training, no d
 | fourclass | 1 | 200 | 4 | 0.293194 | 0:0.115079, 1:0.127356, 2:0.036679, 3:0.151340 | 0.425921 |
 | fourclass | 2 | 200 | 4 | 0.297140 | 0:0.101836, 1:0.101812, 2:0.191823, 3:0.093068 | 0.444582 |
 
-Gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.
+See the gradient tables in `results/summary_tables.md`: gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.
 
 ## Known issues / honest notes
 

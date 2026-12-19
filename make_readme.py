@@ -39,6 +39,33 @@ def comp_label(mean_diff, std_seed):
     return f'absolute mean difference >= seed std (diff={mean_diff:+.4f}, std={std_seed:.4f})'
 
 
+def final_note(note):
+    return note.replace('Test evaluated ONCE per model.', 'The final no-dropout checkpoints were evaluated once on the test set (results/final_test.json); see Test-set evaluation scope.')
+
+
+def yes_no(value):
+    return 'yes' if value else 'no'
+
+
+def pretty_task(task):
+    return '4-class' if task == 'fourclass' else task
+
+
+def prediction_difference_sentence(phase5, tasks):
+    n = len(phase5['training_seeds'])
+    parts = []
+    for task in tasks:
+        a = phase5['summaries'][task]['across_training_seeds_mean_of_seed_means']
+        noisy = a['noisy_pred_differs_from_exact_mean']
+        shot = a['shot_noise_only_pred_differs_from_exact_mean']
+        parts.append(f"{pretty_task(task)}: noisy {fmt_pm(noisy['mean'], noisy['std_sample_ddof1'], 3)} and shot-only {fmt_pm(shot['mean'], shot['std_sample_ddof1'], 3)}")
+    return (
+        f"Across training seeds, the number of test images whose prediction differs from the exact prediction was (mean +/- sample std, n={n}): "
+        + '; '.join(parts)
+        + ". Because flips go both ways (right-to-wrong and wrong-to-right), the net accuracy change is smaller than the number of differing predictions."
+    )
+
+
 def mean_std(values):
     a = [float(v) for v in values]
     m = sum(a) / len(a)
@@ -72,8 +99,8 @@ def check_tables(lines, label):
         separator_cells = [c.strip() for c in block[1][1].strip('|').split('|')]
         if not all(re.fullmatch(r':?-{3,}:?', c) for c in separator_cells):
             raise AssertionError(f'{label} table {index} has an invalid separator')
-        print(f'TABLE_CHECK {label} table={index} start_line={block[0][0]} rows={len(block)} cells={counts[0]} PASS')
-    print(f'TABLE_CHECK {label} tables={len(blocks)} all_cell_counts_match=True')
+        print(f'TABLE_CHECK {label} table={index} start_line={block[0][0]} header=PASS separator=PASS rows={len(block) - 2} cells={counts[0]} PASS')
+    print(f'TABLE_CHECK {label} tables={len(blocks)} header_separator_rows_cell_counts_match=True')
 
 
 def source_lines(path):
@@ -317,7 +344,7 @@ def main():
     lines.append('')
     lines.append(f'`final_test_eval.py` refuses to overwrite `{FINAL_PATH.as_posix()}`; the clean final test is recorded once and is never regenerated. `phase5_eval_split.py` writes only `{PHASE5_PATH.as_posix()}`. `phase6_circuit_regime.py` rewrites `{CIRCUIT_PATH.as_posix()}` when run without `--help`; in this frozen repo use its `--help` check only unless deliberately regenerating that descriptive artifact.')
     lines.append('')
-    lines.append(f'`main.py --quick` is {code_line("main.py", "parser = argparse.ArgumentParser(description=")!r} with source help {code_line("main.py", "parser.add_argument(\'--quick\'")!r}. Source uses {code_line("main.py", "loaders = get_mnist_loaders")!r}, {code_line("main.py", "dropout_p=0.0")!r}, and prints {code_line("main.py", "\'epochs\': 1")!r}; it writes no final artifacts. Do not treat it as a two-epoch run.')
+    lines.append('`main.py --quick` runs a 1-epoch binary hybrid smoke test on a tiny subset; it prints a status and writes no result files. Source: `main.py`.')
     lines.append('')
     lines.append('Regenerate derived documents from existing artifacts:')
     lines.append('')
@@ -336,13 +363,13 @@ def main():
         lines.append(f"- {task_label(task, load_summary(task, first_model, first_seed))}: pool/train/val/test sizes {d['n_train_total_pool']}/{d['n_train']}/{d['n_val']}/{d['n_test']}; evaluator sizes train/val/test {sizes['train']}/{sizes['val']}/{sizes['test']}. Sources: `{ROOT.as_posix()}/nodropout/*_summary.json` and `{FINAL_PATH.as_posix()}` `disjointness_checks`.")
     lines.append(f"- Validation was carved from the training pool: " + '; '.join(f"{task} {load_summary(task, first_model, first_seed)['data_config']['n_train']}/{load_summary(task, first_model, first_seed)['data_config']['n_val']} (pool {load_summary(task, first_model, first_seed)['data_config']['n_train_total_pool']})" for task in tasks) + f". Sources: `{ROOT.as_posix()}/nodropout/*_summary.json`.")
     lines.append(f"- Seeds: {seeds}; shot seeds: {p5['shot_seeds']}; epochs: {epochs}; learning rate: {lr}; CPU threads: {threads}. Sources: `{ROOT.as_posix()}/nodropout/*_summary.json`, `{FINAL_PATH.as_posix()}`, and `{PHASE5_PATH.as_posix()}`.")
-    lines.append(f"- Validation-guided decision: {final['note']} Source: `{FINAL_PATH.as_posix()}`.")
+    lines.append(f"- Validation-guided decision: {final_note(final['note'])} Source: `{FINAL_PATH.as_posix()}`.")
     lines.append(f"- Checkpoints: every final-test run has `checkpoint_epoch_asserted={epochs}`; no best-epoch checkpoint selection is recorded. Source: `{FINAL_PATH.as_posix()}` `runs`.")
     lines.append(f"- Phase 5: {p5['note']} Source: `{PHASE5_PATH.as_posix()}`.")
     lines.append('')
     lines.append('## Deviations and measured checks')
     lines.append('')
-    lines.append(f"- Dropout deviation: {final['note']} Source: `{FINAL_PATH.as_posix()}`. Spec-faithful dropout results in `results/spec_faithful/` are a labelled sensitivity check, not the primary result.")
+    lines.append(f"- Dropout deviation: {final_note(final['note'])} Source: `{FINAL_PATH.as_posix()}`. Spec-faithful dropout results in `results/spec_faithful/` are a labelled sensitivity check, not the primary result.")
     lines.append(f"- Under spec-faithful dropout, the phase-4 diagnostic recorded the following validation measurements. Source: `{PHASE4_PATH.as_posix()}`.")
     lines.append('')
     header = '| Model | Mode | Validation accuracy | Validation loss |'
@@ -386,7 +413,7 @@ def main():
     per_seed = ', '.join(f"seed {p['seed']}: hybrid {p['test_loss']:.6f}, twin {tloss[p['seed']]:.6f}" for p in four['hybrid']['per_seed'])
     hm, hsd = stored(four['hybrid'], 'test_loss')
     tm, tsd = stored(four['twin'], 'test_loss')
-    lines.append(f"Four-class loss detail: {per_seed}; hybrid mean {fmt_pm(hm, hsd, 6)}, twin mean {fmt_pm(tm, tsd, 6)}. Hybrid test loss is higher on every listed seed: {higher_all}. With n={len(seeds)} this is not conclusive and is not reported as `no measurable difference`. Source: `{FINAL_PATH.as_posix()}`.")
+    lines.append(f"Four-class loss detail: {per_seed}; hybrid mean {fmt_pm(hm, hsd, 6)}, twin mean {fmt_pm(tm, tsd, 6)}. Hybrid test loss is higher on every listed seed: {yes_no(higher_all)}. With n={len(seeds)} this is not conclusive and is not reported as `no measurable difference`. Source: `{FINAL_PATH.as_posix()}`.")
     lines.append('')
     confusion_runs = {(r['task'], r['model'], r['seed']): r for r in final['runs']}
     cm_h = confusion_runs[('fourclass', 'hybrid', first_seed)]['confusion_matrix']
@@ -426,6 +453,8 @@ def main():
     nm = p5['noise_model']
     lines.append(f"Settings: shots={p5['shots']}, shot seeds {p5['shot_seeds']}, transpile basis={ts['basis_gates']} optimization level={ts['optimization_level']} seed_transpiler={ts['seed_transpiler']}, {nm['type']} with depolarizing p={nm['two_qubit_depolarizing_p']} on {nm['target_gate']} plus readout p={nm['readout_error_p']}.")
     lines.append('')
+    lines.append(prediction_difference_sentence(p5, tasks) + f" Source: `{PHASE5_PATH.as_posix()}`.")
+    lines.append('')
     header = '| Task | Exact acc | Shot-only acc | Noisy acc | Change (noisy minus exact), accuracy | Change (shot-only minus exact), accuracy | Change (noisy minus exact), loss | Change (shot-only minus exact), loss |'
     lines.append(header)
     lines.append(separator_for(header))
@@ -462,7 +491,7 @@ def main():
         per_feature = ', '.join(f"{f['feature_index']}:{f['std']:.6f}" for f in ang['per_feature'])
         lines.append(f"| {r['task']} | {r['seed']} | {r['n_validation_samples']} | {r['n_qubits']} | {ang['overall_std']:.6f} | {per_feature} | {exz['overall_mean_abs']:.6f} |")
     lines.append('')
-    lines.append('Gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.')
+    lines.append('See the gradient tables in `results/summary_tables.md`: gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.')
     lines.append('')
     lines.append('## Known issues / honest notes')
     lines.append('')

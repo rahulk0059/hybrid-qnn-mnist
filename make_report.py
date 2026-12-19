@@ -35,6 +35,29 @@ def comp_label(mean_diff, std_seed):
     return f'absolute mean difference >= seed std (diff={mean_diff:+.4f}, std={std_seed:.4f})'
 
 
+def yes_no(value):
+    return 'yes' if value else 'no'
+
+
+def pretty_task(task):
+    return '4-class' if task == 'fourclass' else task
+
+
+def prediction_difference_sentence(phase5, tasks):
+    n = len(phase5['training_seeds'])
+    parts = []
+    for task in tasks:
+        a = phase5['summaries'][task]['across_training_seeds_mean_of_seed_means']
+        noisy = a['noisy_pred_differs_from_exact_mean']
+        shot = a['shot_noise_only_pred_differs_from_exact_mean']
+        parts.append(f"{pretty_task(task)}: noisy {fmt_pm(noisy['mean'], noisy['std_sample_ddof1'], 3)} and shot-only {fmt_pm(shot['mean'], shot['std_sample_ddof1'], 3)}")
+    return (
+        f"Across training seeds, the number of test images whose prediction differs from the exact prediction was (mean +/- sample std, n={n}): "
+        + '; '.join(parts)
+        + ". Because flips go both ways (right-to-wrong and wrong-to-right), the net accuracy change is smaller than the number of differing predictions."
+    )
+
+
 def separator_for(header):
     cells = len(header.split('|')) - 2
     return '|' + '|'.join(['---'] + ['---:'] * (cells - 1)) + '|'
@@ -56,8 +79,8 @@ def check_tables(lines, label):
         separator_cells = [c.strip() for c in block[1][1].strip('|').split('|')]
         if not all(re.fullmatch(r':?-{3,}:?', c) for c in separator_cells):
             raise AssertionError(f'{label} table {index} has an invalid separator')
-        print(f'TABLE_CHECK {label} table={index} start_line={block[0][0]} rows={len(block)} cells={counts[0]} PASS')
-    print(f'TABLE_CHECK {label} tables={len(blocks)} all_cell_counts_match=True')
+        print(f'TABLE_CHECK {label} table={index} start_line={block[0][0]} header=PASS separator=PASS rows={len(block) - 2} cells={counts[0]} PASS')
+    print(f'TABLE_CHECK {label} tables={len(blocks)} header_separator_rows_cell_counts_match=True')
 
 
 def gradient_norms_from_jsonl():
@@ -218,7 +241,7 @@ def main():
             per_seed = ', '.join(f"seed {p['seed']}: hybrid {p['test_loss']:.6f}, twin {next(q['test_loss'] for q in fs['twin']['per_seed'] if q['seed'] == p['seed']):.6f}" for p in fs['hybrid']['per_seed'])
             hm, hs = fs['hybrid']['test_loss']['mean'], fs['hybrid']['test_loss']['std_sample_ddof1']
             tm, ts = fs['twin']['test_loss']['mean'], fs['twin']['test_loss']['std_sample_ddof1']
-            lines.append(f"Four-class loss detail (from `results/final_test.json`): {per_seed}; hybrid mean {fmt_pm(hm, hs, 6)}, twin mean {fmt_pm(tm, ts, 6)}. Hybrid test loss is higher on every listed seed: {higher_all}. With n={len(seeds)} this is not conclusive and is not reported as 'no measurable difference'.")
+            lines.append(f"Four-class loss detail (from `results/final_test.json`): {per_seed}; hybrid mean {fmt_pm(hm, hs, 6)}, twin mean {fmt_pm(tm, ts, 6)}. Hybrid test loss is higher on every listed seed: {yes_no(higher_all)}. With n={len(seeds)} this is not conclusive and is not reported as 'no measurable difference'.")
             cm_h = get('fourclass', 'hybrid', seeds[0])['confusion_matrix']
             cm_t = get('fourclass', 'twin', seeds[0])['confusion_matrix']
             err_h = sum(sum(row) for row in cm_h) - sum(cm_h[i][i] for i in range(len(cm_h)))
@@ -238,6 +261,8 @@ def main():
     nm = phase5['noise_model']
     shot_seeds = phase5['shot_seeds']
     lines.append(f"Settings: shots={phase5['shots']}, shot seeds [{shot_seeds[0]}-{shot_seeds[-1]}], transpile basis={ts['basis_gates']} opt={ts['optimization_level']} seed_transpiler={ts['seed_transpiler']}, {nm['type']} with two-qubit depolarizing p={nm['two_qubit_depolarizing_p']} on {nm['target_gate']} plus readout p={nm['readout_error_p']}.")
+    lines.append('')
+    lines.append(prediction_difference_sentence(phase5, tasks) + ' Source: `results/phase5_noisy.json`.')
     lines.append('')
     for task in tasks:
         s = phase5['summaries'][task]
@@ -292,7 +317,7 @@ def main():
     grad_sources = sorted(f'`results/nodropout/{p.name}`' for p in (ROOT / 'nodropout').glob('*_hybrid_*_nodropout.jsonl'))
     lines.append('Sources: ' + ', '.join(grad_sources) + '.')
     lines.append('')
-    lines.append('Gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.')
+    lines.append('See the gradient tables in this file: gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.')
     lines.append('')
     for task in tasks:
         g = grad[task]

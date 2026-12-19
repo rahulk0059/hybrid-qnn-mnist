@@ -29,7 +29,7 @@ Paired-diff judgment uses the seed-to-seed sample std (ddof=1, n=3) stored in `r
 | Hybrid - Twin (paired) | -0.0325 | +0.0050 | +0.0000 | -0.0092 +/- 0.0204 (no measurable difference) | +0.215371 | +0.081243 | +0.077671 | 0.124762 +/- 0.078490 (absolute mean difference >= seed std (diff=+0.1248, std=0.0785)) |
 
 Paired-diff judgment uses the seed-to-seed sample std (ddof=1, n=3) stored in `results/final_test.json`: accuracy no measurable difference; loss absolute mean difference >= seed std (diff=+0.1248, std=0.0785).
-Four-class loss detail (from `results/final_test.json`): seed 0: hybrid 0.370078, twin 0.154707, seed 1: hybrid 0.194790, twin 0.113546, seed 2: hybrid 0.272808, twin 0.195138; hybrid mean 0.279225 +/- 0.087820, twin mean 0.154463 +/- 0.040796. Hybrid test loss is higher on every listed seed: True. With n=3 this is not conclusive and is not reported as 'no measurable difference'.
+Four-class loss detail (from `results/final_test.json`): seed 0: hybrid 0.370078, twin 0.154707, seed 1: hybrid 0.194790, twin 0.113546, seed 2: hybrid 0.272808, twin 0.195138; hybrid mean 0.279225 +/- 0.087820, twin mean 0.154463 +/- 0.040796. Hybrid test loss is higher on every listed seed: yes. With n=3 this is not conclusive and is not reported as 'no measurable difference'.
 Four-class seed 0 confusion detail (single seed): hybrid total errors 27, true-3-as-2 15; twin total errors 14, true-3-as-2 5. Source: `results/final_test.json` `runs[].confusion_matrix`.
 
 ## Noisy inference (frozen hybrid weights, same test set)
@@ -39,6 +39,8 @@ Source: `results/phase5_noisy.json`. Phase 5 noisy inference on frozen epoch-12 
 Pipeline: split: PyTorch backbone (eval,no_grad) -> pi*tanh angles -> direct qiskit estimator on explicit-bound transpiled circuit -> PyTorch readout linear -> logits. EstimatorQNN NOT used for transpiled inference.
 
 Settings: shots=1024, shot seeds [0-4], transpile basis=['rz', 'sx', 'x', 'cx'] opt=1 seed_transpiler=0, depolarizing+readout with two-qubit depolarizing p=0.015 on cx plus readout p=0.03.
+
+Across training seeds, the number of test images whose prediction differs from the exact prediction was (mean +/- sample std, n=3): binary: noisy 0.000 +/- 0.000 and shot-only 0.000 +/- 0.000; 4-class: noisy 1.467 +/- 1.206 and shot-only 0.533 +/- 0.611. Because flips go both ways (right-to-wrong and wrong-to-right), the net accuracy change is smaller than the number of differing predictions. Source: `results/phase5_noisy.json`.
 
 ### binary
 
@@ -106,7 +108,7 @@ Source: `results/nodropout/*_nodropout_summary.json`.
 
 Sources: `results/nodropout/binary_hybrid_seed0_nodropout.jsonl`, `results/nodropout/binary_hybrid_seed1_nodropout.jsonl`, `results/nodropout/binary_hybrid_seed2_nodropout.jsonl`, `results/nodropout/fourclass_hybrid_seed0_nodropout.jsonl`, `results/nodropout/fourclass_hybrid_seed1_nodropout.jsonl`, `results/nodropout/fourclass_hybrid_seed2_nodropout.jsonl`.
 
-Gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.
+See the gradient tables in this file: gradient norms are a sanity check that qnn.weight gradients are non-vanishing; they are not a finding about optimization quality.
 
 ### binary
 
