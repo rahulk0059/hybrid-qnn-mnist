@@ -373,17 +373,19 @@ def main():
         h = [p['test_accuracy'] for p in final['summaries'][task]['hybrid']['per_seed']]
         t = [p['test_accuracy'] for p in final['summaries'][task]['twin']['per_seed']]
         x = np.arange(len(seeds))
-        ax.plot(x, h, 'o-', label=f'Hybrid ({final["variant"]})')
-        ax.plot(x, t, 's--', label=f'Twin ({final["variant"]})')
+        ax.plot(x, h, 'o', linestyle='none', label=f'Hybrid ({final["variant"]})')
+        ax.plot(x, t, 's', linestyle='none', label=f'Twin ({final["variant"]})')
         ax.set_xticks(x)
         ax.set_xticklabels([str(s) for s in seeds])
         ax.set_xlabel('Seed')
         ax.set_ylabel('Test accuracy')
+        ax.set_ylim(0.90, 1.00)
         ax.set_title(title)
         ax.grid(True, alpha=0.3)
     axes[0].legend(fontsize=8)
     fig.suptitle('Final test accuracy per seed (from results/final_test.json)')
-    fig.tight_layout()
+    fig.text(0.5, 0.01, '1 test image = 0.5% (binary), 0.25% (4-class). Seeds are independent runs; no connecting lines.', ha='center', fontsize=8)
+    fig.tight_layout(rect=[0, 0.03, 1, 1])
     fig.savefig(OUT_FIG / 'test_accuracy_per_seed.png', dpi=150)
     plt.close(fig)
 
@@ -397,9 +399,9 @@ def main():
         shot_err = [p['shot_noise_only']['loss']['std_sample_ddof1'] for p in sdata]
         noisy_err = [p['noisy']['loss']['std_sample_ddof1'] for p in sdata]
         x = np.arange(len(row_seeds))
-        ax.plot(x, exact, 'o-', label='Exact (statevector)')
-        ax.errorbar(x, shot, yerr=shot_err, fmt='s--', capsize=3, label=f'Shot-noise only ({phase5["shots"]})')
-        ax.errorbar(x, noisy, yerr=noisy_err, fmt='^--', capsize=3, label='Noisy (depol+readout)')
+        ax.plot(x, exact, 'o', linestyle='none', label='Exact (statevector)')
+        ax.errorbar(x, shot, yerr=shot_err, fmt='s', linestyle='none', capsize=3, label=f'Shot-noise only ({phase5["shots"]})')
+        ax.errorbar(x, noisy, yerr=noisy_err, fmt='^', linestyle='none', capsize=3, label='Noisy (depol+readout)')
         ax.set_xticks(x)
         ax.set_xticklabels([str(s) for s in row_seeds])
         ax.set_xlabel('Training seed')
@@ -408,7 +410,8 @@ def main():
         ax.grid(True, alpha=0.3)
     axes[0].legend(fontsize=7)
     fig.suptitle('Exact vs shot-only vs noisy loss per training seed (phase5_noisy.json)')
-    fig.tight_layout()
+    fig.text(0.5, 0.01, 'Seeds are independent runs; no connecting lines. Shot-only markers overlap exact.', ha='center', fontsize=8)
+    fig.tight_layout(rect=[0, 0.03, 1, 1])
     fig.savefig(OUT_FIG / 'phase5_loss_by_condition.png', dpi=150)
     plt.close(fig)
 
